@@ -1,0 +1,2591 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rimba Translasi: Misi Penjaga Hutan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel Decorative untuk nuansa fantasi & Plus Jakarta Sans untuk keterbacaan materi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fantasy: ['"Cinzel Decorative"', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            forest: {
+              950: '#05140d',
+              900: '#0a2618',
+              800: '#123d28',
+              700: '#1b5739',
+              600: '#25754d',
+              500: '#349965',
+              400: '#5ec28c',
+            },
+            bark: {
+              900: '#1f140d',
+              800: '#362317',
+              700: '#4f3422',
+              600: '#6e4930',
+            },
+            gold: {
+              300: '#fde047',
+              400: '#facc15',
+              500: '#eab308',
+              600: '#ca8a04',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Game Styling & Animations */
+    body {
+      background-color: #05140d;
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(37, 117, 77, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(234, 179, 8, 0.12) 0%, transparent 50%),
+        linear-gradient(180deg, #05140d 0%, #092115 50%, #04100a 100%);
+      color: #ecfdf5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Partikel Kunang-kunang (Fireflies) */
+    .firefly {
+      position: fixed;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fde047;
+      box-shadow: 0 0 10px 2px rgba(253, 224, 71, 0.8);
+      pointer-events: none;
+      z-index: 1;
+      animation: floatFirefly 10s infinite ease-in-out alternate;
+    }
+
+    @keyframes floatFirefly {
+      0% { transform: translate(0, 0) scale(0.8); opacity: 0.2; }
+      50% { opacity: 0.9; }
+      100% { transform: translate(45px, -65px) scale(1.2); opacity: 0.15; }
+    }
+
+    /* Animasi Pertarungan */
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-idle {
+      animation: idleFloat 2.6s ease-in-out infinite;
+    }
+
+    @keyframes monsterHit {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(14px) rotate(4deg); filter: brightness(2.4) sepia(1) hue-rotate(-50deg) saturate(5); }
+      40% { transform: translateX(-12px) rotate(-3deg); }
+      60% { transform: translateX(8px); }
+      80% { transform: translateX(-6px); }
+    }
+    .animate-hit {
+      animation: monsterHit 0.55s ease-in-out;
+    }
+
+    @keyframes heroAttack {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(42px) scale(1.12); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    .animate-lunge {
+      animation: heroAttack 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes monsterAttack {
+      0% { transform: translateX(0) scale(1); }
+      35% { transform: translateX(-42px) scale(1.12); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    .animate-monster-lunge {
+      animation: monsterAttack 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slashSweep {
+      0% { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+      40% { opacity: 1; transform: scale(1.25) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.4) rotate(15deg); }
+    }
+    .slash-effect {
+      animation: slashSweep 0.5s ease-out forwards;
+    }
+
+    /* Panel Bergaya Kayu & Zamrud */
+    .forest-panel {
+      background: linear-gradient(145deg, rgba(18, 61, 40, 0.85), rgba(10, 38, 24, 0.94));
+      border: 1.5px solid rgba(94, 194, 140, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+    }
+
+    .wood-btn {
+      background: linear-gradient(180deg, #6e4930 0%, #4f3422 100%);
+      border: 2px solid #eab308;
+      box-shadow: 0 4px 0 #26180f, 0 8px 16px rgba(0,0,0,0.4);
+      transition: all 0.15s ease;
+    }
+    .wood-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow: 0 6px 0 #26180f, 0 12px 20px rgba(234, 179, 8, 0.25);
+    }
+    .wood-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #26180f;
+    }
+
+    .emerald-btn {
+      background: linear-gradient(180deg, #25754d 0%, #164e32 100%);
+      border: 1.5px solid #5ec28c;
+      box-shadow: 0 4px 0 #092417, 0 6px 14px rgba(0,0,0,0.35);
+      transition: all 0.15s ease;
+    }
+    .emerald-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.1);
+    }
+    .emerald-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #092417;
+    }
+
+    /* Notasi Vektor Kolom */
+    .vec-col {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      border-left: 1.8px solid currentColor;
+      border-right: 1.8px solid currentColor;
+      border-radius: 5px;
+      padding: 0 5px;
+      margin: 0 3px;
+      line-height: 1.1;
+      font-size: 0.88em;
+      font-weight: 700;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"] {
+      accent-color: #eab308;
+    }
+
+    /* Print Styling untuk Sertifikat */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #certificate-printable, #certificate-printable * {
+        visibility: visible !important;
+      }
+      #certificate-printable {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        z-index: 99999 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-500 selection:text-forest-950">
+
+  <!-- Container Partikel Kunang-kunang -->
+  <div id="fireflies-container" aria-hidden="true"></div>
+
+  <!-- Toast Notification (Pengganti alert) -->
+  <div id="toast-box" class="fixed top-4 right-4 z-50 hidden max-w-sm transform transition-all duration-300">
+    <div class="forest-panel border-gold-400 rounded-xl p-4 shadow-2xl flex items-start gap-3">
+      <span id="toast-icon" class="text-2xl">✨</span>
+      <div>
+        <h4 id="toast-title" class="font-bold text-gold-300 text-sm">Pemberitahuan</h4>
+        <p id="toast-msg" class="text-xs text-emerald-100 mt-0.5 leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER / TOP HUD NAVIGATION -->
+  <header class="sticky top-0 z-40 bg-forest-950/90 backdrop-blur-md border-b border-forest-700/60">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Logo & Judul -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-forest-600 p-0.5 shadow-lg group-hover:scale-105 transition">
+          <div class="w-full h-full bg-forest-950 rounded-[10px] flex items-center justify-center">
+            <!-- SVG Perisai Daun -->
+            <svg class="w-6 h-6 text-gold-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="rgba(234,179,8,0.18)"/>
+              <path d="M12 7v10M8 12h8" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-fantasy text-base sm:text-lg text-gold-400 tracking-wide leading-tight">Rimba Translasi</h1>
+          <p class="text-[11px] text-emerald-300/80 font-medium">Misi Penjaga Hutan Matematika</p>
+        </div>
+      </button>
+
+      <!-- Navigasi Utama -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto max-w-full py-1">
+        <button onclick="navigateTo('home')" id="nav-home" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-forest-700 text-gold-300 border border-gold-500/40">
+          <span>🗺️</span><span>Peta Misi</span>
+        </button>
+        <button onclick="navigateTo('tujuan')" id="nav-tujuan" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-emerald-200 hover:bg-forest-800">
+          <span>🎯</span><span>Tujuan</span>
+        </button>
+        <button onclick="navigateTo('materi')" id="nav-materi" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-emerald-200 hover:bg-forest-800">
+          <span>📜</span><span>Materi & Arena</span>
+        </button>
+        <button onclick="navigateTo('refleksi')" id="nav-refleksi" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-emerald-200 hover:bg-forest-800">
+          <span>🔮</span><span>Refleksi</span>
+        </button>
+        <button onclick="navigateTo('tryout')" id="nav-tryout" class="nav-pill px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 text-amber-200 hover:bg-forest-800 border border-amber-500/30">
+          <span>👑</span><span>Try Out</span>
+        </button>
+      </nav>
+
+      <!-- Info Pemain & Audio Toggle -->
+      <div class="flex items-center gap-2">
+        <button onclick="openProfileModal()" class="flex items-center gap-2 bg-forest-900/90 hover:bg-forest-800 border border-forest-600/60 px-3 py-1.5 rounded-xl text-xs transition" title="Ubah Profil Penjelajah">
+          <span class="text-base">🧝</span>
+          <div class="text-left hidden sm:block">
+            <div id="hud-player-name" class="font-bold text-emerald-100 leading-none">Penjelajah Hutan</div>
+            <div id="hud-player-class" class="text-[10px] text-gold-400 mt-0.5">Klik isi identitas</div>
+          </div>
+          <span class="text-gold-400 text-xs">✏️</span>
+        </button>
+
+        <button onclick="toggleSound()" id="sound-toggle-btn" class="p-2 rounded-xl bg-forest-900 hover:bg-forest-800 border border-forest-600/60 text-emerald-200 text-sm transition" title="Suara Efek Game">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: BERANDA / PETA PETUALANGAN HUTAN                  -->
+    <!-- ========================================================= -->
+    <section id="view-home" class="space-y-8">
+      <!-- Hero Banner -->
+      <div class="forest-panel rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <!-- Dekorasi Cahaya -->
+        <div class="absolute -right-16 -top-16 w-64 h-64 bg-gold-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest-950/80 border border-gold-500/40 text-gold-300 text-xs font-bold tracking-wider uppercase">
+              <span>🌲</span> Petualangan Matematika Interaktif • Translasi Fungsi
+            </div>
+            <h2 class="font-fantasy text-3xl sm:text-4xl lg:text-5xl text-white leading-tight">
+              Selamatkan Rimba dari <span class="text-gold-400">Monster Distorsi!</span>
+            </h2>
+            <p class="text-emerald-100/90 text-sm sm:text-base leading-relaxed">
+              Para monster penjaga telah menggeser jalur koordinat di Hutan Kuno. Kuasai jurus <strong>Translasi Fungsi</strong> (<span class="font-mono text-gold-300 bg-forest-950/70 px-1.5 py-0.5 rounded">y = f(x - a) + b</span>), kalahkan 4 penjaga zona hutan, lakukan refleksi, dan taklukkan <strong>Raja Rimba</strong> di Try Out Akhir untuk meraih <strong>Sertifikat Penjaga Hutan!</strong>
+            </p>
+
+            <!-- Status Progres Pemain -->
+            <div class="bg-forest-950/75 border border-forest-700/70 rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-center justify-between text-xs sm:text-sm">
+                <span class="font-semibold text-emerald-200">Progres Misi Penjelajah (<span id="home-player-label" class="text-gold-300">Tamu</span>)</span>
+                <span id="home-progress-text" class="font-bold text-gold-400">0 / 4 Zona Dikuasai</span>
+              </div>
+              <div class="w-full h-3 bg-forest-900 rounded-full overflow-hidden border border-forest-700">
+                <div id="home-progress-bar" class="h-full bg-gradient-to-r from-emerald-500 via-gold-400 to-amber-500 transition-all duration-500" style="width: 0%"></div>
+              </div>
+              <div class="flex flex-wrap gap-2 pt-1" id="home-badges-row">
+                <!-- Lencana diisi JS -->
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="startAdventure()" class="wood-btn px-6 py-3.5 rounded-2xl font-bold text-white text-sm sm:text-base flex items-center gap-2.5 cursor-pointer">
+                <span>⚔️</span><span>Mulai Petualangan</span>
+              </button>
+              <button onclick="navigateTo('tujuan')" class="emerald-btn px-5 py-3.5 rounded-2xl font-bold text-emerald-50 text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                <span>🎯</span><span>Tujuan Belajar</span>
+              </button>
+              <button id="btn-view-cert-home" onclick="navigateTo('certificate')" class="hidden px-5 py-3.5 rounded-2xl font-bold text-forest-950 bg-gradient-to-r from-gold-300 to-amber-400 hover:brightness-105 shadow-lg text-sm sm:text-base flex items-center gap-2 cursor-pointer">
+                <span>🏆</span><span>Lihat Sertifikat</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Ilustrasi SVG Ksatria Hutan vs Monster -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="relative w-full max-w-sm aspect-square rounded-3xl bg-gradient-to-b from-forest-800/60 to-forest-950/90 border border-gold-500/30 p-5 flex flex-col items-center justify-center shadow-2xl">
+              <svg viewBox="0 0 320 280" class="w-full h-full animate-idle">
+                <!-- Bulan & Lingkaran Sihir Koordinat -->
+                <circle cx="160" cy="135" r="105" fill="rgba(234, 179, 8, 0.08)" stroke="rgba(234, 179, 8, 0.35)" stroke-width="1.5" stroke-dasharray="6 6"/>
+                <!-- Sumbu Kartesius Magis -->
+                <line x1="55" y1="135" x2="265" y2="135" stroke="rgba(94,194,140,0.4)" stroke-width="1.5"/>
+                <line x1="160" y1="35" x2="160" y2="235" stroke="rgba(94,194,140,0.4)" stroke-width="1.5"/>
+                <!-- Kurva Parabola Awal (Putus-putus) -->
+                <path d="M 85 75 Q 130 195 175 75" fill="none" stroke="#6ee7b7" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.6"/>
+                <!-- Kurva Parabola Hasil Translasi (Emas Bersinar) -->
+                <path d="M 125 50 Q 170 170 215 50" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                <!-- Panah Vektor Translasi -->
+                <line x1="130" y1="135" x2="168" y2="110" stroke="#fbbf24" stroke-width="2.5"/>
+                <polygon points="172,107 162,108 167,116" fill="#fbbf24"/>
+                
+                <!-- Karakter Penjaga Hutan (Kiri) -->
+                <g transform="translate(52, 145)">
+                  <!-- Jubah Hijau -->
+                  <path d="M25 35 L8 88 L52 88 L35 35 Z" fill="#15803d"/>
+                  <path d="M25 35 L15 88 L45 88 L35 35 Z" fill="#22c55e"/>
+                  <!-- Kepala & Tudung -->
+                  <circle cx="30" cy="24" r="15" fill="#fde68a"/>
+                  <path d="M13 24 Q30 2 47 24 Q30 16 13 24 Z" fill="#166534"/>
+                  <!-- Mata -->
+                  <circle cx="34" cy="24" r="2" fill="#05140d"/>
+                  <!-- Busur Cahaya -->
+                  <path d="M46 18 Q68 48 46 78" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="46" y1="18" x2="46" y2="78" stroke="#fef08a" stroke-width="1.2"/>
+                  <!-- Panah Energi -->
+                  <line x1="35" y1="48" x2="72" y2="48" stroke="#fde047" stroke-width="2.5"/>
+                  <polygon points="76,48 67,43 67,53" fill="#fde047"/>
+                </g>
+
+                <!-- Monster Golem Rimba (Kanan) -->
+                <g transform="translate(185, 132)">
+                  <!-- Tubuh Batu Berlumut -->
+                  <rect x="15" y="25" width="64" height="68" rx="18" fill="#3f2e21" stroke="#854d0e" stroke-width="2"/>
+                  <!-- Lumut di Bahu -->
+                  <path d="M16 34 Q32 20 48 32 Q64 20 78 34 L78 44 L16 44 Z" fill="#15803d"/>
+                  <!-- Tanduk Kristal -->
+                  <polygon points="22,26 12,6 32,22" fill="#a855f7"/>
+                  <polygon points="72,26 82,6 62,22" fill="#a855f7"/>
+                  <!-- Mata Menyala -->
+                  <circle cx="35" cy="52" r="5" fill="#ef4444"/>
+                  <circle cx="59" cy="52" r="5" fill="#ef4444"/>
+                  <!-- Mulut Bergerigi -->
+                  <path d="M32 72 L40 67 L47 72 L54 67 L62 72" fill="none" stroke="#fca5a5" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+
+                <!-- Label Bawah -->
+                <text x="160" y="262" text-anchor="middle" fill="#fde047" font-size="12" font-weight="bold" font-family="Plus Jakarta Sans">
+                  T = (a, b)  ➔  y = f(x - a) + b
+                </text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 PILAR PEMBELAJARAN & PETA LEVEL -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h3 class="font-fantasy text-xl sm:text-2xl text-gold-400">Peta 4 Zona Hutan & Alur Misi</h3>
+            <p class="text-xs sm:text-sm text-emerald-200/80">Pelajari materi di tiap zona, kalahkan monster penjaga, lalu ikuti Refleksi & Try Out Akhir.</p>
+          </div>
+        </div>
+
+        <!-- Grid 4 Level Zona Hutan -->
+        <div id="map-levels-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Dirender dinamis lewat JS -->
+        </div>
+      </div>
+
+      <!-- Kartu Akses Cepat 4 Unsur Pembelajaran -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="navigateTo('tujuan')" class="forest-panel hover:border-gold-400/70 rounded-2xl p-5 text-left transition group cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🎯</div>
+          <h4 class="font-bold text-gold-300 text-base">1. Tujuan Pembelajaran</h4>
+          <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">Capaian kompetensi dan indikator penguasaan materi translasi fungsi.</p>
+        </button>
+
+        <button onclick="navigateTo('materi')" class="forest-panel hover:border-gold-400/70 rounded-2xl p-5 text-left transition group cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">📜</div>
+          <h4 class="font-bold text-gold-300 text-base">2. Materi & Simulasi</h4>
+          <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">Konsep lengkap, contoh soal, dan grafik interaktif pergeseran kurva.</p>
+        </button>
+
+        <button onclick="openLevelArena(0)" class="forest-panel hover:border-gold-400/70 rounded-2xl p-5 text-left transition group cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-rose-500/20 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">⚔️</div>
+          <h4 class="font-bold text-gold-300 text-base">3. Latihan & Battle</h4>
+          <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">Tantang 4 monster penjaga zona dengan soal-soal translasi fungsi.</p>
+        </button>
+
+        <button onclick="navigateTo('refleksi')" class="forest-panel hover:border-gold-400/70 rounded-2xl p-5 text-left transition group cursor-pointer">
+          <div class="w-11 h-11 rounded-xl bg-purple-500/20 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🔮</div>
+          <h4 class="font-bold text-gold-300 text-base">4. Refleksi & Try Out</h4>
+          <p class="text-xs text-emerald-100/80 mt-1.5 leading-relaxed">Evaluasi diri, lawan Raja Hutan, dan klaim Sertifikat Penjaga Rimba.</p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 2: TUJUAN PEMBELAJARAN                               -->
+    <!-- ========================================================= -->
+    <section id="view-tujuan" class="hidden space-y-6">
+      <div class="forest-panel rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-forest-700/70 pb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Unsur Pertama • Panduan Misi</span>
+            <h2 class="font-fantasy text-2xl sm:text-3xl text-white mt-1">🎯 Tujuan Pembelajaran</h2>
+          </div>
+          <button onclick="navigateTo('materi')" class="wood-btn px-5 py-2.5 rounded-xl text-sm font-bold text-white flex items-center gap-2 cursor-pointer">
+            <span>Lanjut ke Materi</span><span>➔</span>
+          </button>
+        </div>
+
+        <div class="bg-forest-950/70 border border-gold-500/30 rounded-2xl p-5">
+          <h3 class="font-bold text-gold-300 text-base sm:text-lg mb-2">Capaian Utama Petualangan</h3>
+          <p class="text-sm sm:text-base text-emerald-100 leading-relaxed">
+            Melalui petualangan interaktif <strong>Rimba Translasi</strong>, peserta didik diharapkan mampu memahami konsep transformasi geometri berupa <strong>translasi (pergeseran) pada grafik fungsi</strong>, menentukan persamaan fungsi bayangan hasil translasi secara aljabar maupun geometris, serta menggunakannya untuk memecahkan masalah matematika dengan teliti dan percaya diri.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-forest-900/70 border border-forest-600/50 rounded-2xl p-5 flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold flex items-center justify-center shrink-0 border border-emerald-400/30">1</div>
+            <div>
+              <h4 class="font-bold text-white text-base">Translasi Vertikal (Atas & Bawah)</h4>
+              <p class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-relaxed">
+                Menjelaskan pengaruh pergeseran vertikal sejauh <span class="font-mono text-gold-300">b</span> satuan terhadap grafik fungsi <span class="font-mono text-gold-300">y = f(x)</span> sehingga menghasilkan persamaan <span class="font-mono text-gold-300">y = f(x) + b</span>.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-forest-900/70 border border-forest-600/50 rounded-2xl p-5 flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold flex items-center justify-center shrink-0 border border-emerald-400/30">2</div>
+            <div>
+              <h4 class="font-bold text-white text-base">Translasi Horizontal (Kanan & Kiri)</h4>
+              <p class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-relaxed">
+                Menganalisis pergeseran horizontal sejauh <span class="font-mono text-gold-300">a</span> satuan dan memahami aturan substitusi <span class="font-mono text-gold-300">x → (x - a)</span> yang menghasilkan <span class="font-mono text-gold-300">y = f(x - a)</span>.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-forest-900/70 border border-forest-600/50 rounded-2xl p-5 flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold flex items-center justify-center shrink-0 border border-emerald-400/30">3</div>
+            <div>
+              <h4 class="font-bold text-white text-base">Translasi Gabungan oleh Vektor T</h4>
+              <p class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-relaxed">
+                Menentukan persamaan bayangan fungsi linear, kuadrat, maupun eksponen akibat translasi oleh vektor <span class="vec-col text-gold-300"><span>a</span><span>b</span></span> yaitu <span class="font-mono text-gold-300">y = f(x - a) + b</span>.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-forest-900/70 border border-forest-600/50 rounded-2xl p-5 flex gap-4">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold flex items-center justify-center shrink-0 border border-emerald-400/30">4</div>
+            <div>
+              <h4 class="font-bold text-white text-base">Menentukan Vektor & Fungsi Asal</h4>
+              <p class="text-xs sm:text-sm text-emerald-200/85 mt-1 leading-relaxed">
+                Mengidentifikasi komponen vektor translasi <span class="font-mono text-gold-300">(a, b)</span> atau mencari persamaan fungsi mula-mula jika diketahui grafik hasil pergeserannya.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 3: MATERI & ARENA PERTARUNGAN LEVEL                  -->
+    <!-- ========================================================= -->
+    <section id="view-materi" class="hidden space-y-6">
+      <!-- Pemilih Level (4 Zona Hutan) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="level-selector-tabs">
+        <!-- Diisi oleh JS -->
+      </div>
+
+      <!-- Panel Utama Level Aktif -->
+      <div class="forest-panel rounded-3xl p-5 sm:p-8 space-y-6">
+        <!-- Header Level -->
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-forest-700/80 pb-5">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="lvl-badge-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-gold-500/20 text-gold-300 border border-gold-500/40">Zona 1</span>
+              <span id="lvl-status-pill" class="px-3 py-1 rounded-full text-xs font-semibold bg-forest-900 text-emerald-300">Belum Dikuasai</span>
+            </div>
+            <h2 id="lvl-title" class="font-fantasy text-2xl sm:text-3xl text-white mt-2">Gerbang Hutan Lumut</h2>
+            <p id="lvl-subtitle" class="text-xs sm:text-sm text-emerald-200/85 mt-0.5">Translasi Vertikal: y = f(x) + b</p>
+          </div>
+
+          <!-- Switch Tab: Gulungan Materi vs Arena Monster -->
+          <div class="flex bg-forest-950/90 p-1.5 rounded-2xl border border-forest-700 self-start">
+            <button onclick="switchLevelSubTab('study')" id="subtab-study" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-forest-700 text-gold-300 shadow">
+              <span>📜</span><span>Gulungan Materi</span>
+            </button>
+            <button onclick="switchLevelSubTab('battle')" id="subtab-battle" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 text-emerald-200 hover:text-white">
+              <span>⚔️</span><span>Lawan Monster</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB A: MATERI & SIMULATOR GRAFIK -->
+        <div id="level-study-content" class="space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Kolom Kiri: Penjelasan Konsep & Contoh Soal -->
+            <div class="lg:col-span-7 space-y-5" id="lvl-theory-container">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <!-- Kolom Kanan: Laboratorium Grafik Translasi Interaktif -->
+            <div class="lg:col-span-5 bg-forest-950/85 border border-gold-500/35 rounded-2xl p-4 sm:p-5 space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="font-bold text-gold-300 text-sm sm:text-base flex items-center gap-2">
+                  <span>🔭</span> Simulator Grafik Translasi
+                </h3>
+                <button onclick="resetGraphSim()" class="text-xs text-emerald-300 hover:text-gold-300 underline">Reset (0, 0)</button>
+              </div>
+
+              <!-- Pilihan Fungsi Dasar -->
+              <div class="flex gap-2">
+                <button onclick="setSimFunc('quadratic')" id="sim-fn-quad" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-700 text-white border border-emerald-400">
+                  Kuadrat: f(x) = x²
+                </button>
+                <button onclick="setSimFunc('linear')" id="sim-fn-lin" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-forest-900 text-emerald-300 border border-forest-700">
+                  Linear: f(x) = 2x
+                </button>
+              </div>
+
+              <!-- Canvas Grafik -->
+              <div class="relative w-full aspect-square bg-[#04110b] rounded-xl border border-forest-700 overflow-hidden">
+                <canvas id="translation-canvas" class="w-full h-full block"></canvas>
+              </div>
+
+              <!-- Kontrol Slider a dan b -->
+              <div class="space-y-3 bg-forest-900/70 p-3.5 rounded-xl border border-forest-700/80">
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-emerald-200">Geser Horizontal (<span class="text-gold-300">a</span>):</span>
+                    <span id="sim-a-val" class="font-mono text-gold-300 font-bold">0 (Diam)</span>
+                  </div>
+                  <input type="range" id="sim-slider-a" min="-5" max="5" step="1" value="0" oninput="updateGraphSim()" class="w-full cursor-pointer">
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-semibold mb-1">
+                    <span class="text-emerald-200">Geser Vertikal (<span class="text-gold-300">b</span>):</span>
+                    <span id="sim-b-val" class="font-mono text-gold-300 font-bold">0 (Diam)</span>
+                  </div>
+                  <input type="range" id="sim-slider-b" min="-5" max="5" step="1" value="0" oninput="updateGraphSim()" class="w-full cursor-pointer">
+                </div>
+
+                <div class="pt-2 border-t border-forest-700/80 text-center">
+                  <div class="text-[11px] text-emerald-300">Persamaan Hasil Translasi:</div>
+                  <div id="sim-eq-display" class="font-mono text-sm sm:text-base font-bold text-gold-300 mt-0.5">g(x) = x²</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Ajakan Bertarung -->
+          <div class="bg-gradient-to-r from-forest-900 via-bark-800 to-forest-900 border border-gold-500/40 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">⚔️</span>
+              <div>
+                <h4 class="font-bold text-gold-300 text-base">Sudah Paham Gulungan Materi Ini?</h4>
+                <p class="text-xs text-emerald-100/85">Masuki Arena Pertarungan dan kalahkan monster penjaga untuk membuka segel zona berikutnya!</p>
+              </div>
+            </div>
+            <button onclick="switchLevelSubTab('battle')" class="wood-btn px-6 py-3 rounded-xl font-bold text-white text-sm shrink-0 cursor-pointer">
+              Tantang Monster Penjaga ➔
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB B: ARENA PERTARUNGAN MONSTER -->
+        <div id="level-battle-content" class="hidden space-y-6">
+          <!-- Stage Pertarungan Visual -->
+          <div class="relative rounded-3xl bg-gradient-to-b from-[#0b291a] via-[#071c12] to-[#17110b] border-2 border-forest-600/70 p-4 sm:p-6 overflow-hidden">
+            <!-- Header Status Pertarungan -->
+            <div class="grid grid-cols-2 gap-4 sm:gap-8 items-center mb-4">
+              <!-- HP Pemain -->
+              <div class="bg-forest-950/85 border border-emerald-500/40 rounded-2xl p-3">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                  <span class="text-emerald-300 truncate" id="battle-hero-name">🧝 Penjaga Hutan</span>
+                  <span class="text-emerald-200 font-mono" id="battle-hero-hp-text">100/100</span>
+                </div>
+                <div class="w-full h-3 bg-forest-900 rounded-full overflow-hidden border border-forest-700">
+                  <div id="battle-hero-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+
+              <!-- HP Monster -->
+              <div class="bg-forest-950/85 border border-rose-500/40 rounded-2xl p-3">
+                <div class="flex justify-between items-center text-xs sm:text-sm font-bold mb-1.5">
+                  <span class="text-rose-300 truncate" id="battle-monster-name">👾 Monster Penjaga</span>
+                  <span class="text-rose-200 font-mono" id="battle-monster-hp-text">100/100</span>
+                </div>
+                <div class="w-full h-3 bg-forest-900 rounded-full overflow-hidden border border-forest-700">
+                  <div id="battle-monster-hp-bar" class="h-full bg-gradient-to-r from-rose-600 to-orange-400 transition-all duration-300" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Arena Karakter -->
+            <div class="relative h-44 sm:h-52 flex items-center justify-around px-4">
+              <!-- Karakter Hero -->
+              <div id="hero-sprite" class="animate-idle flex flex-col items-center">
+                <svg class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_10px_12px_rgba(0,0,0,0.6)]" viewBox="0 0 120 120">
+                  <ellipse cx="60" cy="108" rx="32" ry="7" fill="rgba(0,0,0,0.45)"/>
+                  <path d="M45 48 L26 102 L82 102 L65 48 Z" fill="#15803d"/>
+                  <path d="M48 48 L34 102 L74 102 L62 48 Z" fill="#22c55e"/>
+                  <circle cx="55" cy="34" r="18" fill="#fde68a"/>
+                  <path d="M35 34 Q55 6 75 34 Q55 24 35 34 Z" fill="#14532d"/>
+                  <circle cx="62" cy="34" r="2.5" fill="#05140d"/>
+                  <!-- Busur & Panah -->
+                  <path d="M74 24 Q102 60 74 96" fill="none" stroke="#facc15" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="74" y1="24" x2="74" y2="96" stroke="#fef9c3" stroke-width="1.5"/>
+                  <line x1="60" y1="60" x2="105" y2="60" stroke="#fde047" stroke-width="3"/>
+                  <polygon points="110,60 99,54 99,66" fill="#fde047"/>
+                </svg>
+              </div>
+
+              <!-- Efek Tebasan Cahaya Tengah -->
+              <div id="battle-slash-fx" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none z-20">
+                <svg class="w-36 h-36 slash-effect" viewBox="0 0 120 120">
+                  <path d="M15 95 Q60 45 105 15 Q70 60 25 105 Z" fill="#fde047"/>
+                  <circle cx="60" cy="60" r="28" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="8 6"/>
+                </svg>
+              </div>
+
+              <!-- Sprite Monster (Dinamis sesuai level) -->
+              <div id="monster-sprite" class="animate-idle flex flex-col items-center">
+                <!-- SVG Monster diisi JS -->
+              </div>
+            </div>
+
+            <!-- Nomor Soal & Status -->
+            <div class="text-center mt-2">
+              <span id="battle-q-counter" class="inline-block px-3.5 py-1 rounded-full bg-forest-950/90 border border-gold-500/40 text-xs font-bold text-gold-300">
+                Serangan 1 dari 4
+              </span>
+            </div>
+          </div>
+
+          <!-- Kotak Pertanyaan & Pilihan Jawaban -->
+          <div id="battle-question-box" class="bg-forest-950/85 border border-forest-600/70 rounded-2xl p-5 sm:p-6 space-y-5">
+            <p id="battle-q-text" class="text-base sm:text-lg font-semibold text-white leading-relaxed">
+              Memuat soal pertarungan...
+            </p>
+
+            <div id="battle-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Tombol pilihan A, B, C, D diisi JS -->
+            </div>
+
+            <!-- Kotak Pembahasan Setelah Menjawab -->
+            <div id="battle-feedback-box" class="hidden rounded-2xl p-4 border space-y-3">
+              <div class="flex items-start gap-3">
+                <span id="battle-fb-icon" class="text-2xl">✨</span>
+                <div class="space-y-1">
+                  <h4 id="battle-fb-title" class="font-bold text-base">Tepat Sekali!</h4>
+                  <p id="battle-fb-explanation" class="text-xs sm:text-sm text-emerald-100 leading-relaxed"></p>
+                </div>
+              </div>
+              <div class="flex justify-end">
+                <button id="battle-next-btn" onclick="nextBattleQuestion()" class="emerald-btn px-5 py-2.5 rounded-xl font-bold text-white text-sm cursor-pointer">
+                  Lanjutkan Serangan ➔
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layar Hasil Akhir Pertarungan Level -->
+          <div id="battle-result-box" class="hidden forest-panel border-gold-400 rounded-3xl p-6 sm:p-8 text-center space-y-5">
+            <div id="battle-res-emoji" class="text-5xl sm:text-6xl">🏆</div>
+            <h3 id="battle-res-title" class="font-fantasy text-2xl sm:text-3xl text-gold-400">Monster Berhasil Dikalahkan!</h3>
+            <p id="battle-res-desc" class="text-sm sm:text-base text-emerald-100 max-w-xl mx-auto leading-relaxed"></p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="retryLevelBattle()" class="emerald-btn px-5 py-3 rounded-xl font-bold text-white text-sm cursor-pointer">
+                🔄 Ulangi Pertarungan
+              </button>
+              <button id="battle-next-zone-btn" onclick="goToNextZone()" class="wood-btn px-6 py-3 rounded-xl font-bold text-white text-sm cursor-pointer">
+                Lanjut ke Zona Berikutnya ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: REFLEKSI PEMBELAJARAN                             -->
+    <!-- ========================================================= -->
+    <section id="view-refleksi" class="hidden space-y-6">
+      <div class="forest-panel rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="border-b border-forest-700/80 pb-5">
+          <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Unsur Keempat • Evaluasi Diri Penjelajah</span>
+          <h2 class="font-fantasy text-2xl sm:text-3xl text-white mt-1">🔮 Refleksi Pembelajaran</h2>
+          <p class="text-xs sm:text-sm text-emerald-200/85 mt-1">
+            Renungkan perjalanan belajarmu menaklukkan konsep Translasi Fungsi sebelum menghadapi Raja Rimba di Try Out Akhir.
+          </p>
+        </div>
+
+        <!-- Penilaian Pemahaman Tiap Konsep (1-5 Bintang) -->
+        <div class="space-y-4">
+          <h3 class="font-bold text-gold-300 text-base">1. Seberapa paham kamu dengan materi berikut? (Pilih 1–5 Bintang)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="reflection-ratings-grid">
+            <!-- Diisi JS -->
+          </div>
+        </div>
+
+        <!-- Pertanyaan Refleksi Tertulis -->
+        <div class="space-y-4">
+          <h3 class="font-bold text-gold-300 text-base">2. Catatan Perjalanan Penjaga Hutan</h3>
+          
+          <div class="space-y-2">
+            <label for="refl-q1" class="block text-xs sm:text-sm font-semibold text-emerald-100">
+              a) Mengapa pada translasi horizontal ke kanan sejauh <span class="font-mono text-gold-300">a</span> satuan, variabel <span class="font-mono text-gold-300">x</span> berubah menjadi <span class="font-mono text-gold-300">(x - a)</span> dan bukan <span class="font-mono text-gold-300">(x + a)</span>? Tuliskan pemahamanmu!
+            </label>
+            <textarea id="refl-q1" rows="3" placeholder="Contoh: Karena agar nilai y tetap sama seperti titik asal, nilai x baru harus dikurangi a terlebih dahulu..." class="w-full rounded-xl bg-forest-950/90 border border-forest-600 focus:border-gold-400 focus:outline-none p-3.5 text-sm text-white placeholder-emerald-500/50"></textarea>
+          </div>
+
+          <div class="space-y-2">
+            <label for="refl-q2" class="block text-xs sm:text-sm font-semibold text-emerald-100">
+              b) Bagian materi atau jenis fungsi mana yang paling menantang bagimu, dan strategi apa yang membantumu memahaminya?
+            </label>
+            <textarea id="refl-q2" rows="3" placeholder="Tuliskan pengalaman belajarmu selama melewati zona-zona hutan..." class="w-full rounded-xl bg-forest-950/90 border border-forest-600 focus:border-gold-400 focus:outline-none p-3.5 text-sm text-white placeholder-emerald-500/50"></textarea>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-forest-700/70">
+          <span id="refl-saved-status" class="text-xs text-emerald-300 italic">Belum disimpan</span>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="saveReflection()" class="emerald-btn px-5 py-3 rounded-xl font-bold text-white text-sm cursor-pointer">
+              💾 Simpan Refleksi
+            </button>
+            <button onclick="navigateTo('tryout')" class="wood-btn px-6 py-3 rounded-xl font-bold text-white text-sm cursor-pointer">
+              👑 Tantang Try Out Akhir ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 5: TRY OUT AKHIR (BOSS BATTLE RAJA RIMBA)            -->
+    <!-- ========================================================= -->
+    <section id="view-tryout" class="hidden space-y-6">
+      <!-- Layar Briefing Sebelum Try Out -->
+      <div id="tryout-intro-card" class="forest-panel rounded-3xl p-6 sm:p-10 text-center space-y-6">
+        <div class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-amber-500/30 to-rose-600/30 border-2 border-gold-400 flex items-center justify-center text-5xl shadow-xl animate-idle">
+          👑
+        </div>
+        <div class="space-y-2 max-w-2xl mx-auto">
+          <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Ujian Akhir Penjaga Rimba</span>
+          <h2 class="font-fantasy text-2xl sm:text-4xl text-white">Try Out Akhir: Raja Kegelapan Rimba</h2>
+          <p class="text-sm sm:text-base text-emerald-100/90 leading-relaxed">
+            Buktikan seluruh ilmu translasi fungsimu! Kamu akan menghadapi <strong>10 soal komprehensif</strong> dalam waktu <strong>15 menit</strong>. Setelah menyelesaikan Try Out, kamu akan langsung dianugerahi <strong>Sertifikat Kelulusan Resmi</strong> lengkap dengan Nama, Kelas, dan Gelar Kehormatanmu!
+          </p>
+        </div>
+
+        <!-- Ringkasan Identitas Peserta -->
+        <div class="max-w-md mx-auto bg-forest-950/85 border border-gold-500/40 rounded-2xl p-4 text-left space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs text-emerald-300">Identitas Penerima Sertifikat:</span>
+            <button onclick="openProfileModal()" class="text-xs text-gold-400 hover:underline font-semibold">Ubah Data ✏️</button>
+          </div>
+          <div class="text-sm font-bold text-white">Nama: <span id="tryout-preview-name" class="text-gold-300">-</span></div>
+          <div class="text-sm font-bold text-white">Kelas: <span id="tryout-preview-class" class="text-gold-300">-</span></div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-3 pt-2">
+          <button onclick="startTryOut()" class="wood-btn px-8 py-4 rounded-2xl font-bold text-white text-base flex items-center gap-2.5 cursor-pointer">
+            <span>⚔️</span><span>Mulai Try Out Sekarang</span>
+          </button>
+          <button id="tryout-prev-cert-btn" onclick="navigateTo('certificate')" class="hidden emerald-btn px-6 py-4 rounded-2xl font-bold text-white text-sm cursor-pointer">
+            🏆 Lihat Sertifikat Terakhir
+          </button>
+        </div>
+      </div>
+
+      <!-- Arena Aktif Try Out -->
+      <div id="tryout-active-arena" class="hidden forest-panel rounded-3xl p-5 sm:p-8 space-y-6">
+        <!-- Top Bar Try Out: Timer, Boss HP, Nomor Soal -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center bg-forest-950/90 border border-forest-700 rounded-2xl p-4">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl">⏳</span>
+            <div>
+              <div class="text-[11px] text-emerald-300">Sisa Waktu</div>
+              <div id="tryout-timer" class="font-mono text-lg font-extrabold text-gold-400">15:00</div>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-rose-300">🐉 HP Raja Rimba</span>
+              <span id="tryout-boss-hp-text" class="text-rose-200 font-mono">100%</span>
+            </div>
+            <div class="w-full h-3 bg-forest-900 rounded-full overflow-hidden border border-forest-700">
+              <div id="tryout-boss-hp-bar" class="h-full bg-gradient-to-r from-rose-600 via-amber-500 to-gold-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="sm:text-right">
+            <div class="text-[11px] text-emerald-300">Progres Soal</div>
+            <div id="tryout-progress-label" class="font-bold text-sm sm:text-base text-white">Soal 1 / 10</div>
+          </div>
+        </div>
+
+        <!-- Navigasi Nomor Soal Cepat -->
+        <div class="flex flex-wrap gap-1.5 justify-center" id="tryout-nav-dots">
+          <!-- Diisi JS -->
+        </div>
+
+        <!-- Pertanyaan Try Out -->
+        <div class="bg-forest-950/75 border border-forest-600/70 rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex items-center gap-2">
+            <span id="tryout-q-badge" class="px-3 py-1 rounded-lg bg-gold-500/20 text-gold-300 text-xs font-bold">Soal #1</span>
+            <span id="tryout-q-topic" class="text-xs text-emerald-300">Topik: Translasi Vertikal</span>
+          </div>
+
+          <p id="tryout-q-text" class="text-base sm:text-lg font-semibold text-white leading-relaxed"></p>
+
+          <div id="tryout-options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Pilihan jawaban diisi JS -->
+          </div>
+        </div>
+
+        <!-- Kontrol Navigasi Soal -->
+        <div class="flex items-center justify-between gap-3">
+          <button onclick="prevTryOutQ()" id="tryout-prev-btn" class="emerald-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white disabled:opacity-40 cursor-pointer">
+            ← Sebelumnya
+          </button>
+          <button onclick="finishTryOut()" id="tryout-submit-btn" class="wood-btn px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white cursor-pointer">
+            🏁 Selesaikan & Klaim Sertifikat
+          </button>
+          <button onclick="nextTryOutQ()" id="tryout-next-btn" class="emerald-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white disabled:opacity-40 cursor-pointer">
+            Berikutnya →
+          </button>
+        </div>
+      </div>
+
+      <!-- Review Pembahasan Setelah Try Out Selesai -->
+      <div id="tryout-review-section" class="hidden forest-panel rounded-3xl p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-forest-700 pb-5">
+          <div>
+            <h3 class="font-fantasy text-2xl text-gold-400">Hasil & Pembahasan Try Out</h3>
+            <p id="tryout-summary-line" class="text-sm text-emerald-100 mt-1">Skor Akhir: 0 / 100</p>
+          </div>
+          <div class="flex flex-wrap gap-3">
+            <button onclick="navigateTo('certificate')" class="wood-btn px-5 py-3 rounded-xl font-bold text-white text-sm cursor-pointer">
+              🏆 Buka Sertifikat Kelulusan
+            </button>
+            <button onclick="startTryOut()" class="emerald-btn px-4 py-3 rounded-xl font-bold text-white text-sm cursor-pointer">
+              🔄 Coba Lagi
+            </button>
+          </div>
+        </div>
+
+        <div id="tryout-review-list" class="space-y-4">
+          <!-- Daftar pembahasan 10 soal diisi JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 6: SERTIFIKAT KELULUSAN MISI                         -->
+    <!-- ========================================================= -->
+    <section id="view-certificate" class="hidden space-y-6">
+      <!-- Bar Tombol Aksi Sertifikat -->
+      <div class="forest-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🎓</span>
+          <div>
+            <h3 class="font-bold text-gold-300 text-sm sm:text-base">Sertifikat Kehormatan Rimba Translasi</h3>
+            <p class="text-xs text-emerald-200/80">Unduh sebagai gambar PNG atau cetak langsung menjadi PDF.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          <button onclick="downloadCertificatePNG()" class="wood-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 cursor-pointer">
+            <span>🖼️</span><span>Unduh Gambar (PNG)</span>
+          </button>
+          <button onclick="window.print()" class="emerald-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white flex items-center gap-2 cursor-pointer">
+            <span>🖨️</span><span>Cetak / Simpan PDF</span>
+          </button>
+          <button onclick="navigateTo('tryout')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-forest-900 text-emerald-200 border border-forest-600 hover:bg-forest-800 cursor-pointer">
+            📋 Lihat Pembahasan
+          </button>
+        </div>
+      </div>
+
+      <!-- TAMPILAN VISUAL SERTIFIKAT RESMI -->
+      <div id="certificate-printable" class="relative max-w-4xl mx-auto rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.75)] border-4 border-gold-500 bg-[#071f13] text-center p-6 sm:p-12">
+        <!-- Bingkai Ornamen Dalam -->
+        <div class="border-2 border-gold-400/50 rounded-2xl p-6 sm:p-10 relative bg-gradient-to-b from-[#0b2e1d] via-[#071f13] to-[#0b2b1b]">
+          <!-- Sudut Ornamen Emas -->
+          <div class="absolute top-3 left-3 w-8 h-8 border-t-4 border-l-4 border-gold-400 rounded-tl-lg"></div>
+          <div class="absolute top-3 right-3 w-8 h-8 border-t-4 border-r-4 border-gold-400 rounded-tr-lg"></div>
+          <div class="absolute bottom-3 left-3 w-8 h-8 border-b-4 border-l-4 border-gold-400 rounded-bl-lg"></div>
+          <div class="absolute bottom-3 right-3 w-8 h-8 border-b-4 border-r-4 border-gold-400 rounded-br-lg"></div>
+
+          <!-- Header Sertifikat -->
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-gold-500/15 border border-gold-400/40 text-gold-300 text-xs font-bold tracking-widest uppercase">
+              🌲 Akademi Penjaga Rimba Matematika 🌲
+            </div>
+            <h2 class="font-fantasy text-2xl sm:text-4xl lg:text-5xl text-gold-400 tracking-wide pt-2">
+              SERTIFIKAT PENGHARGAAN
+            </h2>
+            <p class="text-xs sm:text-sm text-emerald-200/90 tracking-wider uppercase">
+              Misi Petualangan Translasi Fungsi • y = f(x - a) + b
+            </p>
+          </div>
+
+          <!-- Garis Pemisah Emas -->
+          <div class="w-48 h-0.5 bg-gradient-to-r from-transparent via-gold-400 to-transparent mx-auto my-5"></div>
+
+          <!-- Identitas Penerima -->
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm text-emerald-100/85">Dengan bangga sertifikat kehormatan ini dianugerahkan kepada:</p>
+            
+            <div class="py-2">
+              <div id="cert-student-name" class="font-fantasy text-2xl sm:text-4xl text-white tracking-wide border-b-2 border-gold-500/50 inline-block px-6 pb-1">
+                Nama Peserta
+              </div>
+              <div id="cert-student-class" class="text-sm sm:text-base font-bold text-emerald-300 mt-2">
+                Kelas: -
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-emerald-100/90 max-w-2xl mx-auto leading-relaxed">
+              Atas keberanian, ketekunan, dan kecerdasannya dalam menaklukkan monster penjaga koordinat serta menyelesaikan seluruh misi pembelajaran <strong>Translasi Fungsi</strong> dengan perolehan skor akhir <strong id="cert-score-text" class="text-gold-300">100 / 100</strong>, sehingga berhak menyandang gelar kehormatan:
+            </p>
+
+            <!-- Lencana Gelar Khusus -->
+            <div class="py-2">
+              <div class="inline-block px-6 py-2.5 rounded-2xl bg-gradient-to-r from-amber-600/30 via-gold-500/30 to-amber-600/30 border-2 border-gold-400 shadow-lg">
+                <span id="cert-special-title" class="font-fantasy text-lg sm:text-2xl text-gold-300 tracking-wide">
+                  🏆 Grandmaster Penjaga Rimba
+                </span>
+              </div>
+            </div>
+
+            <!-- Ucapan Terima Kasih -->
+            <div class="max-w-2xl mx-auto bg-forest-950/60 border border-emerald-500/25 rounded-2xl p-4 mt-3">
+              <p id="cert-thank-you" class="text-xs sm:text-sm text-emerald-100 italic leading-relaxed">
+                "Terima kasih yang sebesar-besarnya atas partisipasi aktif, semangat pantang menyerah, dan dedikasimu selama perjalanan misi di Rimba Translasi. Semoga ilmu pergeseran fungsi ini menjadi bekal berharga dalam petualangan matematikamu selanjutnya!"
+              </p>
+            </div>
+          </div>
+
+          <!-- Footer Tanda Tangan & Stempel -->
+          <div class="grid grid-cols-2 gap-4 items-end pt-8 mt-6 border-t border-gold-500/25 text-xs sm:text-sm">
+            <div class="text-left">
+              <div class="text-emerald-300/80 text-xs">Tanggal Penyelesaian Misi</div>
+              <div id="cert-date-text" class="font-bold text-white mt-0.5">9 Desember 2026</div>
+            </div>
+            <div class="text-right">
+              <div class="text-gold-400 font-fantasy text-sm sm:text-base">Tetua Agung Rimba</div>
+              <div class="text-[11px] text-emerald-300/80 mt-0.5">Dewan Penjaga Hutan Matematika</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL INPUT IDENTITAS PEMAIN (NAMA & KELAS) -->
+  <div id="profile-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="forest-panel border-2 border-gold-400 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-5 shadow-2xl">
+      <div class="text-center space-y-1.5">
+        <div class="text-4xl">🧝‍♂️</div>
+        <h3 class="font-fantasy text-xl sm:text-2xl text-gold-400">Identitas Penjelajah</h3>
+        <p class="text-xs text-emerald-200/85">Nama dan Kelasmu akan dicetak otomatis pada <strong>Sertifikat Kelulusan Misi</strong>.</p>
+      </div>
+
+      <div class="space-y-3.5">
+        <div>
+          <label for="input-player-name" class="block text-xs font-bold text-emerald-200 mb-1">Nama Lengkap Peserta</label>
+          <input type="text" id="input-player-name" placeholder="Contoh: Raka Pratama" class="w-full rounded-xl bg-forest-950 border border-forest-600 focus:border-gold-400 focus:outline-none px-4 py-3 text-sm text-white">
+        </div>
+        <div>
+          <label for="input-player-class" class="block text-xs font-bold text-emerald-200 mb-1">Kelas / Rombel</label>
+          <input type="text" id="input-player-class" placeholder="Contoh: XI IPA 2 / Fase F" class="w-full rounded-xl bg-forest-950 border border-forest-600 focus:border-gold-400 focus:outline-none px-4 py-3 text-sm text-white">
+        </div>
+      </div>
+
+      <div class="flex gap-3 pt-2">
+        <button onclick="closeProfileModal()" class="flex-1 py-3 rounded-xl bg-forest-900 hover:bg-forest-800 text-emerald-200 font-bold text-sm border border-forest-700 cursor-pointer">
+          Batal
+        </button>
+        <button onclick="savePlayerProfile()" class="flex-1 wood-btn py-3 rounded-xl text-white font-bold text-sm cursor-pointer">
+          Simpan & Mulai ➔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIKA GAME, SIMULASI GRAFIK, AUDIO & SERTIFIKAT -->
+  <script>
+    // =========================================================================
+    // 1. DATABASE MATERI & SOAL PERTARUNGAN 4 LEVEL ZONA HUTAN
+    // =========================================================================
+    const LEVELS_DATA = [
+      {
+        id: 0,
+        zone: "Zona 1",
+        name: "Gerbang Hutan Lumut",
+        subtitle: "Translasi Vertikal: y = f(x) + b",
+        monsterName: "Slime Lumut Raksasa",
+        badgeName: "Lencana Akar Lumut",
+        monsterSVG: `
+          <svg class="w-32 h-32 sm:w-40 sm:h-40 drop-shadow-[0_12px_14px_rgba(0,0,0,0.65)]" viewBox="0 0 140 140">
+            <ellipse cx="70" cy="124" rx="45" ry="9" fill="rgba(0,0,0,0.5)"/>
+            <path d="M22 115 Q18 52 70 42 Q122 52 118 115 Q70 126 22 115 Z" fill="#15803d"/>
+            <path d="M30 110 Q28 60 70 50 Q112 60 108 110 Z" fill="#22c55e"/>
+            <!-- Daun di Kepala -->
+            <path d="M70 44 Q55 20 40 32 Q55 44 70 44 Z" fill="#84cc16"/>
+            <path d="M70 44 Q88 18 102 32 Q86 44 70 44 Z" fill="#a3e635"/>
+            <!-- Mata Garang -->
+            <circle cx="52" cy="82" r="7" fill="#fef08a"/>
+            <circle cx="54" cy="82" r="3" fill="#05140d"/>
+            <circle cx="88" cy="82" r="7" fill="#fef08a"/>
+            <circle cx="86" cy="82" r="3" fill="#05140d"/>
+            <path d="M55 100 Q70 92 85 100" fill="none" stroke="#052e16" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        `,
+        theoryHTML: `
+          <div class="bg-forest-950/80 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-gold-300 text-base sm:text-lg">Konsep Translasi Vertikal</h3>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Translasi vertikal adalah pergeseran seluruh titik pada grafik fungsi <span class="font-mono text-gold-300">y = f(x)</span> searah sumbu-Y (ke atas atau ke bawah) oleh vektor translasi <span class="vec-col text-gold-300"><span>0</span><span>b</span></span>.
+            </p>
+            <div class="bg-forest-900/90 border border-gold-500/40 rounded-xl p-3.5 text-center font-mono text-sm sm:text-base font-bold text-gold-300">
+              y = f(x) + b
+            </div>
+            <ul class="text-xs sm:text-sm text-emerald-100/90 space-y-1.5 list-disc pl-5">
+              <li>Jika <strong>b &gt; 0</strong>, grafik bergeser <strong>ke atas</strong> sejauh <em>b</em> satuan.</li>
+              <li>Jika <strong>b &lt; 0</strong>, grafik bergeser <strong>ke bawah</strong> sejauh <em>|b|</em> satuan.</li>
+            </ul>
+          </div>
+          <div class="bg-forest-900/60 border border-forest-600/60 rounded-2xl p-5 space-y-2.5">
+            <h4 class="font-bold text-emerald-300 text-sm">📌 Contoh Jurus Penjaga Hutan:</h4>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Grafik fungsi <span class="font-mono text-gold-300">f(x) = x² + 2x</span> digeser ke bawah sejauh <strong>5 satuan</strong>. Tentukan persamaan bayangannya!
+            </p>
+            <div class="bg-forest-950/90 rounded-xl p-3 text-xs sm:text-sm font-mono text-emerald-200 space-y-1">
+              <div>Pergeseran ke bawah 5 satuan ➔ b = -5</div>
+              <div>g(x) = f(x) - 5 = (x² + 2x) - 5</div>
+              <div class="text-gold-300 font-bold">g(x) = x² + 2x - 5</div>
+            </div>
+          </div>
+        `,
+        questions: [
+          {
+            q: "Grafik fungsi f(x) = 3x - 4 ditranslasikan vertikal ke atas sejauh 7 satuan. Persamaan fungsi hasil translasinya adalah...",
+            options: ["g(x) = 3x + 3", "g(x) = 3x - 11", "g(x) = 3x + 7", "g(x) = 10x - 4"],
+            answer: 0,
+            explanation: "Geser ke atas 7 satuan berarti b = +7. Maka g(x) = f(x) + 7 = (3x - 4) + 7 = 3x + 3."
+          },
+          {
+            q: "Jika kurva parabola y = x² + 5 digeser ke bawah sejauh 8 satuan, persamaan bayangannya menjadi...",
+            options: ["y = x² + 13", "y = (x - 8)² + 5", "y = x² - 3", "y = x² - 8"],
+            answer: 2,
+            explanation: "Geser ke bawah 8 satuan berarti b = -8. Maka y = (x² + 5) - 8 = x² - 3."
+          },
+          {
+            q: "Fungsi g(x) = 2ˣ - 4 merupakan hasil translasi vertikal dari fungsi f(x) = 2ˣ. Pergeseran yang terjadi adalah...",
+            options: ["4 satuan ke atas", "4 satuan ke bawah", "4 satuan ke kanan", "4 satuan ke kiri"],
+            answer: 1,
+            explanation: "Bentuk f(x) - 4 menunjukkan nilai b = -4, artinya grafik bergeser 4 satuan ke bawah."
+          },
+          {
+            q: "Titik puncak grafik f(x) = x² - 1 berada di (0, -1). Jika grafik ditranslasikan oleh vektor T = (0, 6), koordinat titik puncak barunya adalah...",
+            options: ["(6, -1)", "(0, -7)", "(0, 5)", "(6, 5)"],
+            answer: 2,
+            explanation: "Vektor T = (0, 6) menggeser ordinat y ke atas sejauh 6 satuan: (0, -1 + 6) = (0, 5)."
+          }
+        ]
+      },
+      {
+        id: 1,
+        zone: "Zona 2",
+        name: "Lembah Akar Raksasa",
+        subtitle: "Translasi Horizontal: y = f(x - a)",
+        monsterName: "Golem Akar Berduri",
+        badgeName: "Lencana Batu Lembah",
+        monsterSVG: `
+          <svg class="w-32 h-32 sm:w-40 sm:h-40 drop-shadow-[0_12px_14px_rgba(0,0,0,0.65)]" viewBox="0 0 140 140">
+            <ellipse cx="70" cy="126" rx="46" ry="9" fill="rgba(0,0,0,0.5)"/>
+            <rect x="30" y="34" width="80" height="86" rx="22" fill="#4f3422" stroke="#eab308" stroke-width="2.5"/>
+            <path d="M30 50 Q52 34 70 46 Q92 34 110 50 L110 62 L30 62 Z" fill="#166534"/>
+            <polygon points="38,34 25,12 52,32" fill="#d97706"/>
+            <polygon points="102,34 115,12 88,32" fill="#d97706"/>
+            <rect x="44" y="68" width="16" height="10" rx="3" fill="#ef4444"/>
+            <rect x="80" y="68" width="16" height="10" rx="3" fill="#ef4444"/>
+            <path d="M46 98 L58 90 L70 98 L82 90 L94 98" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+        `,
+        theoryHTML: `
+          <div class="bg-forest-950/80 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-gold-300 text-base sm:text-lg">Konsep Translasi Horizontal</h3>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Translasi horizontal menggeser grafik <span class="font-mono text-gold-300">y = f(x)</span> searah sumbu-X (ke kanan atau ke kiri) oleh vektor <span class="vec-col text-gold-300"><span>a</span><span>0</span></span>. Setiap variabel <strong>x</strong> diganti dengan <strong>(x - a)</strong>.
+            </p>
+            <div class="bg-forest-900/90 border border-gold-500/40 rounded-xl p-3.5 text-center font-mono text-sm sm:text-base font-bold text-gold-300">
+              y = f(x - a)
+            </div>
+            <ul class="text-xs sm:text-sm text-emerald-100/90 space-y-1.5 list-disc pl-5">
+              <li>Geser <strong>ke kanan</strong> sejauh <em>a</em> satuan (a &gt; 0) ➔ ganti <span class="font-mono text-gold-300">x</span> dengan <span class="font-mono text-gold-300">(x - a)</span>.</li>
+              <li>Geser <strong>ke kiri</strong> sejauh <em>a</em> satuan (a &lt; 0) ➔ ganti <span class="font-mono text-gold-300">x</span> dengan <span class="font-mono text-gold-300">(x + a)</span>.</li>
+            </ul>
+          </div>
+          <div class="bg-forest-900/60 border border-forest-600/60 rounded-2xl p-5 space-y-2.5">
+            <h4 class="font-bold text-emerald-300 text-sm">📌 Contoh Jurus Penjaga Hutan:</h4>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Kurva <span class="font-mono text-gold-300">f(x) = x²</span> digeser <strong>ke kanan 3 satuan</strong>. Tentukan persamaan bayangannya!
+            </p>
+            <div class="bg-forest-950/90 rounded-xl p-3 text-xs sm:text-sm font-mono text-emerald-200 space-y-1">
+              <div>Geser ke kanan 3 satuan ➔ a = +3</div>
+              <div>Substitusi x dengan (x - 3):</div>
+              <div class="text-gold-300 font-bold">g(x) = (x - 3)² = x² - 6x + 9</div>
+            </div>
+          </div>
+        `,
+        questions: [
+          {
+            q: "Grafik fungsi f(x) = x² digeser ke kanan sejauh 4 satuan. Persamaan fungsi bayangannya adalah...",
+            options: ["g(x) = (x + 4)²", "g(x) = (x - 4)²", "g(x) = x² - 4", "g(x) = x² + 4"],
+            answer: 1,
+            explanation: "Geser ke kanan 4 satuan berarti a = 4, sehingga x diganti (x - 4), menghasilkan g(x) = (x - 4)²."
+          },
+          {
+            q: "Fungsi f(x) = 2x + 1 ditranslasikan ke kiri sejauh 3 satuan. Persamaan bayangannya adalah...",
+            options: ["g(x) = 2x + 7", "g(x) = 2x - 5", "g(x) = 2x + 4", "g(x) = 2x - 2"],
+            answer: 0,
+            explanation: "Geser ke kiri 3 satuan berarti a = -3, maka x diganti (x - (-3)) = (x + 3). g(x) = 2(x + 3) + 1 = 2x + 7."
+          },
+          {
+            q: "Diketahui grafik g(x) = (x + 5)² - 2 merupakan hasil pergeseran horizontal dari f(x) = x² - 2. Arah pergeserannya adalah...",
+            options: ["5 satuan ke kanan", "5 satuan ke kiri", "2 satuan ke bawah", "5 satuan ke atas"],
+            answer: 1,
+            explanation: "Bentuk (x + 5) = (x - (-5)) menunjukkan nilai a = -5, sehingga kurva bergeser 5 satuan ke kiri."
+          },
+          {
+            q: "Jika fungsi eksponen f(x) = 3ˣ digeser ke kanan sejauh 2 satuan, persamaan barunya adalah...",
+            options: ["g(x) = 3ˣ + 2", "g(x) = 3ˣ - 2", "g(x) = 3ˣ⁺²", "g(x) = 3ˣ⁻²"],
+            answer: 3,
+            explanation: "Menggeser ke kanan 2 satuan mengganti pangkat x menjadi (x - 2), sehingga g(x) = 3ˣ⁻²."
+          }
+        ]
+      },
+      {
+        id: 2,
+        zone: "Zona 3",
+        name: "Rawa Kabut Mistis",
+        subtitle: "Translasi Gabungan oleh Vektor T = (a, b)",
+        monsterName: "Hydra Kabut Beracun",
+        badgeName: "Lencana Kristal Kabut",
+        monsterSVG: `
+          <svg class="w-32 h-32 sm:w-40 sm:h-40 drop-shadow-[0_12px_14px_rgba(0,0,0,0.65)]" viewBox="0 0 140 140">
+            <ellipse cx="70" cy="126" rx="48" ry="9" fill="rgba(0,0,0,0.5)"/>
+            <!-- Leher & Kepala Tengah -->
+            <path d="M55 120 Q52 65 70 35 Q88 65 85 120 Z" fill="#581c87"/>
+            <circle cx="70" cy="36" r="20" fill="#7e22ce" stroke="#c084fc" stroke-width="2"/>
+            <!-- Kepala Samping Kiri & Kanan -->
+            <circle cx="34" cy="64" r="14" fill="#6b21a8" stroke="#c084fc" stroke-width="1.5"/>
+            <circle cx="106" cy="64" r="14" fill="#6b21a8" stroke="#c084fc" stroke-width="1.5"/>
+            <!-- Mata Menyala -->
+            <circle cx="63" cy="34" r="4" fill="#fde047"/>
+            <circle cx="77" cy="34" r="4" fill="#fde047"/>
+            <circle cx="31" cy="62" r="3" fill="#fde047"/>
+            <circle cx="109" cy="62" r="3" fill="#fde047"/>
+            <!-- Taring -->
+            <polygon points="62,46 66,54 70,46" fill="#fff"/>
+            <polygon points="70,46 74,54 78,46" fill="#fff"/>
+          </svg>
+        `,
+        theoryHTML: `
+          <div class="bg-forest-950/80 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-gold-300 text-base sm:text-lg">Konsep Translasi Gabungan</h3>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Jika suatu grafik fungsi <span class="font-mono text-gold-300">y = f(x)</span> digeser sekaligus secara horizontal sejauh <strong>a</strong> dan vertikal sejauh <strong>b</strong> oleh vektor <span class="vec-col text-gold-300"><span>a</span><span>b</span></span>, maka persamaan bayangannya adalah:
+            </p>
+            <div class="bg-forest-900/90 border border-gold-500/40 rounded-xl p-3.5 text-center font-mono text-sm sm:text-base font-bold text-gold-300">
+              y = f(x - a) + b
+            </div>
+            <p class="text-xs text-emerald-200/85">
+              Tips Cepat: Untuk fungsi kuadrat <span class="font-mono text-gold-300">f(x) = x²</span> yang ditranslasikan oleh <span class="vec-col text-gold-300"><span>a</span><span>b</span></span>, bentuk puncaknya langsung menjadi <span class="font-mono text-gold-300">y = (x - a)² + b</span> dengan titik puncak di <strong>(a, b)</strong>.
+            </p>
+          </div>
+          <div class="bg-forest-900/60 border border-forest-600/60 rounded-2xl p-5 space-y-2.5">
+            <h4 class="font-bold text-emerald-300 text-sm">📌 Contoh Jurus Penjaga Hutan:</h4>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Tentukan bayangan garis <span class="font-mono text-gold-300">y = 3x - 2</span> jika ditranslasikan oleh <span class="vec-col text-gold-300"><span>2</span><span>-4</span></span>!
+            </p>
+            <div class="bg-forest-950/90 rounded-xl p-3 text-xs sm:text-sm font-mono text-emerald-200 space-y-1">
+              <div>a = 2, b = -4 ➔ y = f(x - 2) - 4</div>
+              <div>y = 3(x - 2) - 2 - 4</div>
+              <div class="text-gold-300 font-bold">y = 3x - 12</div>
+            </div>
+          </div>
+        `,
+        questions: [
+          {
+            q: "Grafik fungsi f(x) = x² ditranslasikan oleh vektor T = (3, -5). Persamaan bayangannya adalah...",
+            options: ["y = (x - 3)² - 5", "y = (x + 3)² - 5", "y = (x - 3)² + 5", "y = (x + 3)² + 5"],
+            answer: 0,
+            explanation: "Dengan a = 3 dan b = -5, y = f(x - 3) - 5 = (x - 3)² - 5."
+          },
+          {
+            q: "Persamaan bayangan garis y = 2x + 3 setelah ditranslasikan oleh T = (-1, 4) adalah...",
+            options: ["y = 2x + 5", "y = 2x + 9", "y = 2x + 6", "y = 2x + 8"],
+            answer: 1,
+            explanation: "a = -1, b = 4 ➔ y = 2(x - (-1)) + 3 + 4 = 2(x + 1) + 7 = 2x + 9."
+          },
+          {
+            q: "Kurva y = x² - 4x + 5 digeser ke kanan 2 satuan dan ke atas 3 satuan. Titik puncak kurva hasil translasi berada di...",
+            options: ["(4, 4)", "(0, 4)", "(2, 1)", "(4, -2)"],
+            answer: 0,
+            explanation: "y = (x - 2)² + 1 memiliki titik puncak awal (2, 1). Digeser kanan 2 & atas 3 menjadi (2+2, 1+3) = (4, 4)."
+          },
+          {
+            q: "Bayangan fungsi rasional f(x) = 1/x oleh translasi T = (2, 3) adalah...",
+            options: ["g(x) = 1/(x + 2) + 3", "g(x) = 1/(x - 2) + 3", "g(x) = 1/(x - 3) + 2", "g(x) = 1/(x + 3) - 2"],
+            answer: 1,
+            explanation: "Substitusi x dengan (x - 2) dan tambahkan 3 di luar fungsi: g(x) = 1/(x - 2) + 3."
+          }
+        ]
+      },
+      {
+        id: 3,
+        zone: "Zona 4",
+        name: "Puncak Pohon Kuno",
+        subtitle: "Menentukan Vektor Translasi & Fungsi Asal",
+        monsterName: "Wyvern Penjaga Puncak",
+        badgeName: "Lencana Sayap Langit",
+        monsterSVG: `
+          <svg class="w-32 h-32 sm:w-40 sm:h-40 drop-shadow-[0_12px_14px_rgba(0,0,0,0.65)]" viewBox="0 0 140 140">
+            <ellipse cx="70" cy="126" rx="45" ry="9" fill="rgba(0,0,0,0.5)"/>
+            <!-- Sayap Kiri & Kanan -->
+            <path d="M50 65 L8 30 L24 78 L48 82 Z" fill="#b45309"/>
+            <path d="M90 65 L132 30 L116 78 L92 82 Z" fill="#b45309"/>
+            <!-- Tubuh Naga -->
+            <ellipse cx="70" cy="76" rx="24" ry="36" fill="#991b1b" stroke="#facc15" stroke-width="2"/>
+            <circle cx="70" cy="36" r="17" fill="#dc2626"/>
+            <polygon points="58,24 50,8 65,20" fill="#fde047"/>
+            <polygon points="82,24 90,8 75,20" fill="#fde047"/>
+            <circle cx="64" cy="34" r="3.5" fill="#fef08a"/>
+            <circle cx="76" cy="34" r="3.5" fill="#fef08a"/>
+            <path d="M62 45 L70 50 L78 45" fill="none" stroke="#fde047" stroke-width="2.5"/>
+          </svg>
+        `,
+        theoryHTML: `
+          <div class="bg-forest-950/80 border border-emerald-500/35 rounded-2xl p-5 space-y-3">
+            <h3 class="font-bold text-gold-300 text-base sm:text-lg">Mencari Vektor Translasi & Fungsi Asal</h3>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Kadang kita sudah mengetahui grafik bayangan <span class="font-mono text-gold-300">g(x)</span> dan harus mencari vektor pergeserannya atau mengembalikan ke fungsi awal <span class="font-mono text-gold-300">f(x)</span>:
+            </p>
+            <ul class="text-xs sm:text-sm text-emerald-100/90 space-y-2 list-disc pl-5">
+              <li><strong>Mencari Vektor T = (a, b):</strong> Bandingkan titik acuan (seperti titik puncak parabola atau titik potong) dari grafik awal <span class="font-mono text-gold-300">(x₁, y₁)</span> ke bayangan <span class="font-mono text-gold-300">(x₂, y₂)</span>, maka <span class="font-mono text-gold-300">a = x₂ - x₁</span> dan <span class="font-mono text-gold-300">b = y₂ - y₁</span>.</li>
+              <li><strong>Mencari Fungsi Asal:</strong> Jika bayangan diperoleh dari translasi <span class="vec-col text-gold-300"><span>a</span><span>b</span></span>, maka untuk kembali ke awal lakukan translasi kebalikannya yaitu <span class="vec-col text-gold-300"><span>-a</span><span>-b</span></span>.</li>
+            </ul>
+          </div>
+          <div class="bg-forest-900/60 border border-forest-600/60 rounded-2xl p-5 space-y-2.5">
+            <h4 class="font-bold text-emerald-300 text-sm">📌 Contoh Jurus Penjaga Hutan:</h4>
+            <p class="text-xs sm:text-sm text-emerald-100 leading-relaxed">
+              Grafik <span class="font-mono text-gold-300">f(x) = x²</span> digeser menjadi <span class="font-mono text-gold-300">g(x) = (x + 2)² + 7</span>. Tentukan vektor translasinya!
+            </p>
+            <div class="bg-forest-950/90 rounded-xl p-3 text-xs sm:text-sm font-mono text-emerald-200 space-y-1">
+              <div>g(x) = (x - (-2))² + 7</div>
+              <div class="text-gold-300 font-bold">Maka vektor translasi T = (-2, 7) (kiri 2, atas 7)</div>
+            </div>
+          </div>
+        `,
+        questions: [
+          {
+            q: "Grafik fungsi f(x) = x² ditranslasikan sehingga menghasilkan g(x) = (x - 6)² + 2. Vektor translasi T yang digunakan adalah...",
+            options: ["T = (-6, 2)", "T = (6, 2)", "T = (6, -2)", "T = (-6, -2)"],
+            answer: 1,
+            explanation: "Bentuk (x - a)² + b = (x - 6)² + 2 memberikan a = 6 dan b = 2, jadi T = (6, 2)."
+          },
+          {
+            q: "Sebuah garis setelah ditranslasikan oleh T = (3, -2) menghasilkan persamaan y = 4x - 5. Persamaan garis mula-mula sebelum ditranslasi adalah...",
+            options: ["y = 4x - 15", "y = 4x + 9", "y = 4x - 19", "y = 4x + 5"],
+            answer: 1,
+            explanation: "Kembalikan dengan translasi kebalikan T⁻¹ = (-3, 2): y = 4(x + 3) - 5 + 2 = 4x + 12 - 3 = 4x + 9."
+          },
+          {
+            q: "Parabola y = x² + 1 digeser menjadi y = x² - 6x + 14. Vektor translasi yang menggeser parabola tersebut adalah...",
+            options: ["T = (3, 4)", "T = (-3, 4)", "T = (6, 13)", "T = (3, 5)"],
+            answer: 0,
+            explanation: "Ubah ke bentuk kuadrat sempurna: y = (x - 3)² + 5. Puncak awal (0, 1) berpindah ke (3, 5), sehingga T = (3 - 0, 5 - 1) = (3, 4)."
+          },
+          {
+            q: "Jika f(x) = 2ˣ⁺¹ - 3 merupakan hasil translasi dari h(x) = 2ˣ, maka h(x) telah digeser sejauh...",
+            options: ["1 satuan ke kanan, 3 ke bawah", "1 satuan ke kiri, 3 ke bawah", "1 satuan ke kiri, 3 ke atas", "3 satuan ke kiri, 1 ke bawah"],
+            answer: 1,
+            explanation: "2ˣ⁺¹ - 3 = 2^(x - (-1)) - 3, berarti a = -1 (1 satuan ke kiri) dan b = -3 (3 satuan ke bawah)."
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. DATABASE 10 SOAL TRY OUT AKHIR (BOSS BATTLE)
+    // =========================================================================
+    const TRYOUT_QUESTIONS = [
+      {
+        topic: "Translasi Vertikal",
+        q: "Grafik fungsi f(x) = 4x - 7 digeser ke atas sejauh 10 satuan. Persamaan fungsi bayangannya adalah...",
+        options: ["g(x) = 4x + 3", "g(x) = 4x - 17", "g(x) = 4x + 10", "g(x) = 14x - 7"],
+        answer: 0,
+        explanation: "Geser ke atas 10 satuan menambah konstanta +10: g(x) = (4x - 7) + 10 = 4x + 3."
+      },
+      {
+        topic: "Translasi Horizontal",
+        q: "Jika kurva y = x² digeser ke kiri sejauh 5 satuan, persamaan bayangannya adalah...",
+        options: ["y = x² - 5", "y = (x - 5)²", "y = (x + 5)²", "y = x² + 5"],
+        answer: 2,
+        explanation: "Geser ke kiri 5 satuan berarti a = -5, sehingga x diganti (x - (-5)) = (x + 5), menjadi y = (x + 5)²."
+      },
+      {
+        topic: "Translasi Gabungan",
+        q: "Persamaan bayangan parabola y = x² akibat translasi oleh vektor T = (2, -3) adalah...",
+        options: ["y = x² - 4x + 1", "y = x² + 4x + 1", "y = x² - 4x + 7", "y = x² + 4x - 7"],
+        answer: 0,
+        explanation: "y = (x - 2)² - 3 = (x² - 4x + 4) - 3 = x² - 4x + 1."
+      },
+      {
+        topic: "Translasi Fungsi Linear",
+        q: "Garis g(x) = -2x + 5 ditranslasikan oleh vektor T = (-3, 2). Persamaan garis hasil translasi adalah...",
+        options: ["y = -2x + 1", "y = -2x + 13", "y = -2x - 1", "y = -2x + 9"],
+        answer: 0,
+        explanation: "y = -2(x - (-3)) + 5 + 2 = -2(x + 3) + 7 = -2x - 6 + 7 = -2x + 1."
+      },
+      {
+        topic: "Titik Puncak Kurva",
+        q: "Titik puncak grafik f(x) = (x - 1)² + 4 setelah ditranslasikan oleh T = (-4, -6) berada di koordinat...",
+        options: ["(-3, -2)", "(5, 10)", "(-5, -2)", "(3, -2)"],
+        answer: 0,
+        explanation: "Titik puncak awal adalah (1, 4). Setelah digeser T = (-4, -6), puncaknya menjadi (1 - 4, 4 - 6) = (-3, -2)."
+      },
+      {
+        topic: "Menentukan Vektor Translasi",
+        q: "Grafik f(x) = 3ˣ berubah menjadi g(x) = 3ˣ⁻⁴ + 5. Vektor translasi yang menggeser f(x) menjadi g(x) adalah...",
+        options: ["T = (-4, 5)", "T = (4, 5)", "T = (4, -5)", "T = (5, 4)"],
+        answer: 1,
+        explanation: "Bentuk 3^(x - a) + b = 3^(x - 4) + 5 menunjukkan a = 4 dan b = 5, jadi T = (4, 5)."
+      },
+      {
+        topic: "Translasi Fungsi Rasional",
+        q: "Fungsi f(x) = 2 / (x + 1) digeser ke kanan 3 satuan dan ke bawah 2 satuan. Persamaan bayangannya adalah...",
+        options: ["g(x) = 2 / (x - 2) - 2", "g(x) = 2 / (x + 4) - 2", "g(x) = 2 / (x - 2) + 2", "g(x) = 2 / (x - 3) - 1"],
+        answer: 0,
+        explanation: "Ganti x dengan (x - 3) dan kurangi 2: g(x) = 2 / ((x - 3) + 1) - 2 = 2 / (x - 2) - 2."
+      },
+      {
+        topic: "Mencari Fungsi Asal",
+        q: "Suatu parabola ditranslasikan oleh T = (1, 4) dan menghasilkan persamaan y = (x - 3)² + 6. Persamaan parabola mula-mula adalah...",
+        options: ["y = (x - 2)² + 2", "y = (x - 4)² + 10", "y = (x - 2)² + 10", "y = (x - 4)² + 2"],
+        answer: 0,
+        explanation: "Gunakan invers translasi T⁻¹ = (-1, -4): y = ((x + 1) - 3)² + 6 - 4 = (x - 2)² + 2."
+      },
+      {
+        topic: "Komposisi Dua Translasi",
+        q: "Grafik f(x) = x² - 2 digeser oleh T₁ = (3, 1) kemudian dilanjutkan oleh T₂ = (-1, 4). Persamaan bayangan akhirnya adalah...",
+        options: ["y = (x - 2)² + 3", "y = (x - 4)² + 3", "y = (x + 2)² + 5", "y = (x - 2)² + 5"],
+        answer: 0,
+        explanation: "Total translasi T = T₁ + T₂ = (3 + (-1), 1 + 4) = (2, 5). Maka y = (x - 2)² - 2 + 5 = (x - 2)² + 3."
+      },
+      {
+        topic: "Analisis Bentuk Kuadrat",
+        q: "Kurva y = x² + 2x + 3 ditranslasikan sehingga menjadi y = x² - 4x + 5. Pergeseran yang terjadi adalah...",
+        options: ["3 satuan ke kanan, 1 satuan ke bawah", "3 satuan ke kiri, 1 satuan ke atas", "6 satuan ke kanan, 2 satuan ke atas", "3 satuan ke kanan, 2 satuan ke atas"],
+        answer: 0,
+        explanation: "y₁ = (x + 1)² + 2 (puncak (-1, 2)) menjadi y₂ = (x - 2)² + 1 (puncak (2, 1)). Pergeseran: a = 2 - (-1) = +3 (kanan 3), b = 1 - 2 = -1 (bawah 1)."
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE APLIKASI & PENYIMPANAN LOCALSTORAGE
+    // =========================================================================
+    const STORAGE_KEY = 'rimba_translasi_state_v1';
+    let appState = {
+      playerName: '',
+      playerClass: '',
+      soundEnabled: true,
+      completedLevels: [false, false, false, false],
+      levelScores: [0, 0, 0, 0],
+      reflection: {
+        ratings: [0, 0, 0, 0],
+        q1: '',
+        q2: '',
+        savedAt: null
+      },
+      tryoutResult: null // { score, correctCount, userAnswers, dateStr, title }
+    };
+
+    // State Sesi Aktif
+    let currentView = 'home';
+    let activeLevelIdx = 0;
+    let activeSubTab = 'study';
+    let simFuncType = 'quadratic';
+
+    // State Pertarungan Level
+    let battleState = {
+      qIndex: 0,
+      heroHP: 100,
+      monsterHP: 100,
+      correctCount: 0,
+      answered: false
+    };
+
+    // State Try Out
+    let tryoutState = {
+      active: false,
+      qIndex: 0,
+      userAnswers: Array(10).fill(null),
+      timeLeft: 15 * 60,
+      timerInterval: null
+    };
+
+    // =========================================================================
+    // 4. WEB AUDIO API (EFEK SUARA SINTETIS TANPA FILE EKSTERNAL)
+    // =========================================================================
+    let audioCtx = null;
+    function playSound(type) {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'attack') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(880, now + 0.18);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'hurt') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(170, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.28);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'victory') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(freq, now + idx * 0.1);
+            g.gain.setValueAtTime(0.18, now + idx * 0.1);
+            g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.1 + 0.3);
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.start(now + idx * 0.1);
+            o.stop(now + idx * 0.1 + 0.3);
+          });
+        } else if (type === 'click') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.005, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+      } catch (e) {
+        // Abaikan jika browser memblokir audio
+      }
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      document.getElementById('sound-toggle-btn').textContent = appState.soundEnabled ? '🔊' : '🔇';
+      showToast(appState.soundEnabled ? 'Suara Aktif' : 'Suara Dibisukan', 'Pengaturan audio permainan diperbarui.', '🔔');
+    }
+
+    // =========================================================================
+    // 5. INISIALISASI & NAVIGASI HALAMAN
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Gagal memuat state lokal:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn('Gagal menyimpan state:', e);
+      }
+    }
+
+    function showToast(title, msg, icon = '✨') {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-title').textContent = title;
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 3600);
+    }
+
+    function navigateTo(viewName) {
+      playSound('click');
+      currentView = viewName;
+
+      // Sembunyikan semua section
+      ['home', 'tujuan', 'materi', 'refleksi', 'tryout', 'certificate'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (el) el.classList.add('hidden');
+      });
+
+      // Tampilkan section tujuan
+      const target = document.getElementById('view-' + viewName);
+      if (target) target.classList.remove('hidden');
+
+      // Update style pill navigasi
+      document.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.classList.remove('bg-forest-700', 'text-gold-300', 'border', 'border-gold-500/40');
+        btn.classList.add('text-emerald-200');
+      });
+      const activeNav = document.getElementById('nav-' + viewName);
+      if (activeNav) {
+        activeNav.classList.add('bg-forest-700', 'text-gold-300', 'border', 'border-gold-500/40');
+        activeNav.classList.remove('text-emerald-200');
+      }
+
+      // Hook saat masuk view tertentu
+      if (viewName === 'home') renderHomeView();
+      if (viewName === 'materi') renderLevelView();
+      if (viewName === 'refleksi') renderReflectionView();
+      if (viewName === 'tryout') renderTryOutBriefing();
+      if (viewName === 'certificate') renderCertificateView();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startAdventure() {
+      if (!appState.playerName.trim()) {
+        openProfileModal();
+        return;
+      }
+      // Cari level pertama yang belum selesai, atau level 0
+      const nextIdx = appState.completedLevels.findIndex(done => !done);
+      openLevelArena(nextIdx === -1 ? 0 : nextIdx);
+    }
+
+    // =========================================================================
+    // 6. PROFIL PEMAIN (NAMA & KELAS)
+    // =========================================================================
+    function updateHUDProfile() {
+      const name = appState.playerName.trim() || 'Penjelajah Hutan';
+      const cls = appState.playerClass.trim() || 'Klik isi identitas';
+      document.getElementById('hud-player-name').textContent = name;
+      document.getElementById('hud-player-class').textContent = cls;
+      document.getElementById('sound-toggle-btn').textContent = appState.soundEnabled ? '🔊' : '🔇';
+    }
+
+    function openProfileModal() {
+      document.getElementById('input-player-name').value = appState.playerName;
+      document.getElementById('input-player-class').value = appState.playerClass;
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function savePlayerProfile() {
+      const nameVal = document.getElementById('input-player-name').value.trim();
+      const classVal = document.getElementById('input-player-class').value.trim();
+
+      if (!nameVal || !classVal) {
+        showToast('Data Belum Lengkap', 'Harap isi Nama Lengkap dan Kelasmu terlebih dahulu untuk sertifikat.', '⚠️');
+        return;
+      }
+
+      appState.playerName = nameVal;
+      appState.playerClass = classVal;
+      saveState();
+      updateHUDProfile();
+      closeProfileModal();
+      renderHomeView();
+      if (currentView === 'tryout') renderTryOutBriefing();
+      if (currentView === 'certificate') renderCertificateView();
+
+      showToast('Identitas Tersimpan!', `Selamat bertualang, ${nameVal} (${classVal})!`, '🧝');
+    }
+
+    // =========================================================================
+    // 7. RENDER BERANDA & PETA 4 ZONA
+    // =========================================================================
+    function renderHomeView() {
+      const completedCount = appState.completedLevels.filter(Boolean).length;
+      const pct = (completedCount / LEVELS_DATA.length) * 100;
+
+      document.getElementById('home-player-label').textContent = appState.playerName || 'Tamu';
+      document.getElementById('home-progress-text').textContent = `${completedCount} / 4 Zona Dikuasai`;
+      document.getElementById('home-progress-bar').style.width = `${pct}%`;
+
+      // Tombol lihat sertifikat jika sudah pernah Try Out
+      const certBtn = document.getElementById('btn-view-cert-home');
+      if (appState.tryoutResult) {
+        certBtn.classList.remove('hidden');
+      } else {
+        certBtn.classList.add('hidden');
+      }
+
+      // Render lencana
+      const badgesRow = document.getElementById('home-badges-row');
+      badgesRow.innerHTML = LEVELS_DATA.map((lvl, idx) => {
+        const unlocked = appState.completedLevels[idx];
+        return `
+          <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1.5 border ${
+            unlocked
+              ? 'bg-gold-500/20 text-gold-300 border-gold-400/50'
+              : 'bg-forest-900/60 text-emerald-500/70 border-forest-800'
+          }">
+            <span>${unlocked ? '🏅' : '🔒'}</span>
+            <span>${lvl.badgeName}</span>
+          </span>
+        `;
+      }).join('');
+
+      // Render Kartu 4 Zona di Peta
+      const grid = document.getElementById('map-levels-grid');
+      grid.innerHTML = LEVELS_DATA.map((lvl, idx) => {
+        const done = appState.completedLevels[idx];
+        return `
+          <div class="forest-panel rounded-2xl p-5 flex flex-col justify-between gap-4 border ${done ? 'border-gold-400/60' : 'border-forest-600/50'} hover:border-gold-400 transition">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-forest-950 text-gold-400 text-xs font-bold border border-gold-500/30">${lvl.zone}</span>
+                  ${done ? '<span class="text-xs font-bold text-emerald-300">✅ Ditaklukkan</span>' : '<span class="text-xs text-amber-300/80">👾 Penjaga Aktif</span>'}
+                </div>
+                <h4 class="font-fantasy text-lg sm:text-xl text-white mt-2">${lvl.name}</h4>
+                <p class="text-xs text-emerald-200/85 mt-0.5">${lvl.subtitle}</p>
+                <p class="text-[11px] text-rose-300/90 mt-2 font-semibold">Penjaga: ${lvl.monsterName}</p>
+              </div>
+              <div class="w-16 h-16 shrink-0 flex items-center justify-center bg-forest-950/70 rounded-2xl border border-forest-700/70 p-1">
+                ${lvl.monsterSVG.replace('w-32 h-32 sm:w-40 sm:h-40', 'w-14 h-14')}
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button onclick="openLevelStudy(${idx})" class="flex-1 emerald-btn py-2.5 px-3 rounded-xl text-xs font-bold text-white cursor-pointer">
+                📜 Pelajari Materi
+              </button>
+              <button onclick="openLevelArena(${idx})" class="flex-1 wood-btn py-2.5 px-3 rounded-xl text-xs font-bold text-white cursor-pointer">
+                ⚔️ Lawan Monster
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openLevelStudy(idx) {
+      activeLevelIdx = idx;
+      activeSubTab = 'study';
+      navigateTo('materi');
+    }
+
+    function openLevelArena(idx) {
+      activeLevelIdx = idx;
+      activeSubTab = 'battle';
+      navigateTo('materi');
+    }
+
+    // =========================================================================
+    // 8. RENDER MATERI LEVEL & SIMULATOR GRAFIK INTERAKTIF
+    // =========================================================================
+    function renderLevelView() {
+      const lvl = LEVELS_DATA[activeLevelIdx];
+
+      // Tab pemilih 4 level
+      const tabsContainer = document.getElementById('level-selector-tabs');
+      tabsContainer.innerHTML = LEVELS_DATA.map((item, idx) => {
+        const isActive = idx === activeLevelIdx;
+        const isDone = appState.completedLevels[idx];
+        return `
+          <button onclick="selectLevel(${idx})" class="p-3 rounded-2xl text-left transition border cursor-pointer ${
+            isActive
+              ? 'bg-gradient-to-br from-forest-700 to-forest-900 border-gold-400 shadow-lg'
+              : 'bg-forest-950/80 border-forest-700/70 hover:border-forest-500'
+          }">
+            <div class="flex items-center justify-between text-xs font-bold">
+              <span class="${isActive ? 'text-gold-300' : 'text-emerald-300'}">${item.zone}</span>
+              <span>${isDone ? '✅' : '👾'}</span>
+            </div>
+            <div class="font-bold text-white text-xs sm:text-sm truncate mt-1">${item.name}</div>
+          </button>
+        `;
+      }).join('');
+
+      // Info Header Level
+      document.getElementById('lvl-badge-tag').textContent = lvl.zone;
+      document.getElementById('lvl-status-pill').textContent = appState.completedLevels[activeLevelIdx]
+        ? '✅ Zona Telah Dikuasai'
+        : '⚔️ Penjaga Menunggu Tantangan';
+      document.getElementById('lvl-title').textContent = lvl.name;
+      document.getElementById('lvl-subtitle').textContent = lvl.subtitle;
+      document.getElementById('lvl-theory-container').innerHTML = lvl.theoryHTML;
+
+      // Preset slider grafik sesuai tema level
+      if (activeLevelIdx === 0) {
+        document.getElementById('sim-slider-a').value = 0;
+        document.getElementById('sim-slider-b').value = 2;
+      } else if (activeLevelIdx === 1) {
+        document.getElementById('sim-slider-a').value = 3;
+        document.getElementById('sim-slider-b').value = 0;
+      } else {
+        document.getElementById('sim-slider-a').value = 2;
+        document.getElementById('sim-slider-b').value = -2;
+      }
+
+      switchLevelSubTab(activeSubTab);
+    }
+
+    function selectLevel(idx) {
+      playSound('click');
+      activeLevelIdx = idx;
+      renderLevelView();
+    }
+
+    function switchLevelSubTab(tab) {
+      activeSubTab = tab;
+      const studyEl = document.getElementById('level-study-content');
+      const battleEl = document.getElementById('level-battle-content');
+      const btnStudy = document.getElementById('subtab-study');
+      const btnBattle = document.getElementById('subtab-battle');
+
+      if (tab === 'study') {
+        studyEl.classList.remove('hidden');
+        battleEl.classList.add('hidden');
+        btnStudy.classList.add('bg-forest-700', 'text-gold-300', 'shadow');
+        btnStudy.classList.remove('text-emerald-200');
+        btnBattle.classList.remove('bg-forest-700', 'text-gold-300', 'shadow');
+        btnBattle.classList.add('text-emerald-200');
+        setTimeout(updateGraphSim, 30);
+      } else {
+        studyEl.classList.add('hidden');
+        battleEl.classList.remove('hidden');
+        btnBattle.classList.add('bg-forest-700', 'text-gold-300', 'shadow');
+        btnBattle.classList.remove('text-emerald-200');
+        btnStudy.classList.remove('bg-forest-700', 'text-gold-300', 'shadow');
+        btnStudy.classList.add('text-emerald-200');
+        initLevelBattle();
+      }
+    }
+
+    // Simulator Grafik Kartesius Interaktif
+    function setSimFunc(type) {
+      simFuncType = type;
+      const btnQuad = document.getElementById('sim-fn-quad');
+      const btnLin = document.getElementById('sim-fn-lin');
+      if (type === 'quadratic') {
+        btnQuad.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-700 text-white border border-emerald-400';
+        btnLin.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-forest-900 text-emerald-300 border border-forest-700';
+      } else {
+        btnLin.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-emerald-700 text-white border border-emerald-400';
+        btnQuad.className = 'flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-forest-900 text-emerald-300 border border-forest-700';
+      }
+      updateGraphSim();
+    }
+
+    function resetGraphSim() {
+      document.getElementById('sim-slider-a').value = 0;
+      document.getElementById('sim-slider-b').value = 0;
+      updateGraphSim();
+    }
+
+    function updateGraphSim() {
+      const canvas = document.getElementById('translation-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const size = Math.max(240, Math.floor(rect.width));
+      canvas.width = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext('2d');
+      const a = parseInt(document.getElementById('sim-slider-a').value, 10);
+      const b = parseInt(document.getElementById('sim-slider-b').value, 10);
+
+      // Update label slider
+      document.getElementById('sim-a-val').textContent =
+        a === 0 ? '0 (Diam)' : a > 0 ? `+${a} (Kanan ${a})` : `${a} (Kiri ${Math.abs(a)})`;
+      document.getElementById('sim-b-val').textContent =
+        b === 0 ? '0 (Diam)' : b > 0 ? `+${b} (Atas ${b})` : `${b} (Bawah ${Math.abs(b)})`;
+
+      // Update teks persamaan
+      const xPart = a === 0 ? 'x' : a > 0 ? `(x - ${a})` : `(x + ${Math.abs(a)})`;
+      const bPart = b === 0 ? '' : b > 0 ? ` + ${b}` : ` - ${Math.abs(b)}`;
+      const eqStr = simFuncType === 'quadratic'
+        ? `g(x) = ${xPart}²${bPart}`
+        : `g(x) = 2${xPart}${bPart}`;
+      document.getElementById('sim-eq-display').textContent = eqStr;
+
+      // Gambar Grid Koordinat (-7 s.d. 7)
+      const range = 7;
+      const step = size / (range * 2);
+      const cx = size / 2;
+      const cy = size / 2;
+
+      ctx.clearRect(0, 0, size, size);
+
+      // Grid halus
+      ctx.strokeStyle = 'rgba(52, 153, 101, 0.16)';
+      ctx.lineWidth = 1;
+      for (let i = -range; i <= range; i++) {
+        ctx.beginPath();
+        ctx.moveTo(cx + i * step, 0);
+        ctx.lineTo(cx + i * step, size);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, cy + i * step);
+        ctx.lineTo(size, cy + i * step);
+        ctx.stroke();
+      }
+
+      // Sumbu X dan Y utama
+      ctx.strokeStyle = 'rgba(167, 243, 208, 0.55)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(size, cy);
+      ctx.moveTo(cx, 0);
+      ctx.lineTo(cx, size);
+      ctx.stroke();
+
+      // Fungsi helper plot kurva
+      function drawCurve(shiftA, shiftB, color, dashed) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = dashed ? 2 : 3;
+        if (dashed) ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        let started = false;
+        for (let px = 0; px <= size; px += 2) {
+          const x = (px - cx) / step;
+          const u = x - shiftA;
+          const y = simFuncType === 'quadratic' ? (u * u + shiftB) : (2 * u + shiftB);
+          const py = cy - y * step;
+          if (py >= -50 && py <= size + 50) {
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          } else {
+            started = false;
+          }
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 1. Kurva Asal f(x) (Hijau putus-putus)
+      drawCurve(0, 0, '#6ee7b7', true);
+
+      // 2. Kurva Hasil Translasi g(x) (Emas terang)
+      drawCurve(a, b, '#facc15', false);
+
+      // 3. Titik acuan (0,0) -> (a,b) & Panah Vektor
+      const startX = cx;
+      const startY = cy;
+      const endX = cx + a * step;
+      const endY = cy - b * step;
+
+      ctx.fillStyle = '#6ee7b7';
+      ctx.beginPath();
+      ctx.arc(startX, startY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.arc(endX, endY, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legenda singkat di pojok canvas
+      ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = '#6ee7b7';
+      ctx.fillText('--- f(x) Asal', 10, 18);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('— g(x) Bayangan', 10, 34);
+    }
+
+    // =========================================================================
+    // 9. SISTEM PERTARUNGAN MONSTER TIAP LEVEL
+    // =========================================================================
+    function initLevelBattle() {
+      const lvl = LEVELS_DATA[activeLevelIdx];
+      battleState = {
+        qIndex: 0,
+        heroHP: 100,
+        monsterHP: 100,
+        correctCount: 0,
+        answered: false
+      };
+
+      document.getElementById('battle-hero-name').textContent = `🧝 ${appState.playerName || 'Penjaga Hutan'}`;
+      document.getElementById('battle-monster-name').textContent = `👾 ${lvl.monsterName}`;
+      document.getElementById('monster-sprite').innerHTML = lvl.monsterSVG;
+
+      document.getElementById('battle-question-box').classList.remove('hidden');
+      document.getElementById('battle-result-box').classList.add('hidden');
+
+      updateBattleHPBars();
+      renderBattleQuestion();
+    }
+
+    function updateBattleHPBars() {
+      const hHP = Math.max(0, battleState.heroHP);
+      const mHP = Math.max(0, battleState.monsterHP);
+      document.getElementById('battle-hero-hp-text').textContent = `${hHP}/100`;
+      document.getElementById('battle-hero-hp-bar').style.width = `${hHP}%`;
+      document.getElementById('battle-monster-hp-text').textContent = `${mHP}/100`;
+      document.getElementById('battle-monster-hp-bar').style.width = `${mHP}%`;
+    }
+
+    function renderBattleQuestion() {
+      const lvl = LEVELS_DATA[activeLevelIdx];
+      const qObj = lvl.questions[battleState.qIndex];
+      battleState.answered = false;
+
+      document.getElementById('battle-q-counter').textContent = `Serangan ${battleState.qIndex + 1} dari ${lvl.questions.length}`;
+      document.getElementById('battle-q-text').textContent = qObj.q;
+      document.getElementById('battle-feedback-box').classList.add('hidden');
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optGrid = document.getElementById('battle-options-grid');
+      optGrid.innerHTML = qObj.options.map((opt, idx) => `
+        <button onclick="submitBattleAnswer(${idx})" id="battle-opt-${idx}" class="w-full text-left p-4 rounded-xl bg-forest-900/90 hover:bg-forest-800 border border-forest-600/80 hover:border-gold-400 transition flex items-center gap-3 cursor-pointer">
+          <span class="w-8 h-8 rounded-lg bg-forest-950 text-gold-300 font-bold text-sm flex items-center justify-center shrink-0 border border-gold-500/30">${letters[idx]}</span>
+          <span class="font-mono text-xs sm:text-sm text-white font-semibold">${opt}</span>
+        </button>
+      `).join('');
+    }
+
+    function submitBattleAnswer(selectedIdx) {
+      if (battleState.answered) return;
+      battleState.answered = true;
+
+      const lvl = LEVELS_DATA[activeLevelIdx];
+      const qObj = lvl.questions[battleState.qIndex];
+      const isCorrect = selectedIdx === qObj.answer;
+
+      // Kunci tombol & beri warna
+      qObj.options.forEach((_, idx) => {
+        const btn = document.getElementById(`battle-opt-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('hover:bg-forest-800', 'hover:border-gold-400');
+        if (idx === qObj.answer) {
+          btn.classList.add('bg-emerald-800/90', 'border-emerald-400');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('bg-rose-900/80', 'border-rose-400');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      const fbBox = document.getElementById('battle-feedback-box');
+      const heroEl = document.getElementById('hero-sprite');
+      const monsterEl = document.getElementById('monster-sprite');
+      const slashEl = document.getElementById('battle-slash-fx');
+
+      if (isCorrect) {
+        playSound('attack');
+        battleState.correctCount++;
+        battleState.monsterHP -= 25;
+
+        // Animasi serangan pemain ke monster
+        heroEl.classList.add('animate-lunge');
+        monsterEl.classList.add('animate-hit');
+        slashEl.classList.remove('hidden');
+        setTimeout(() => {
+          heroEl.classList.remove('animate-lunge');
+          monsterEl.classList.remove('animate-hit');
+          slashEl.classList.add('hidden');
+        }, 550);
+
+        fbBox.className = 'rounded-2xl p-4 border space-y-3 bg-emerald-950/80 border-emerald-400/60';
+        document.getElementById('battle-fb-icon').textContent = '⚔️';
+        document.getElementById('battle-fb-title').textContent = 'Serangan Telak! (-25 HP Monster)';
+        document.getElementById('battle-fb-title').className = 'font-bold text-base text-emerald-300';
+      } else {
+        playSound('hurt');
+        battleState.heroHP -= 25;
+
+        // Animasi serangan balik monster
+        monsterEl.classList.add('animate-monster-lunge');
+        heroEl.classList.add('animate-hit');
+        setTimeout(() => {
+          monsterEl.classList.remove('animate-monster-lunge');
+          heroEl.classList.remove('animate-hit');
+        }, 550);
+
+        fbBox.className = 'rounded-2xl p-4 border space-y-3 bg-rose-950/80 border-rose-400/60';
+        document.getElementById('battle-fb-icon').textContent = '🛡️';
+        document.getElementById('battle-fb-title').textContent = 'Monster Menyerang Balik! (-25 HP)';
+        document.getElementById('battle-fb-title').className = 'font-bold text-base text-rose-300';
+      }
+
+      document.getElementById('battle-fb-explanation').textContent = qObj.explanation;
+      fbBox.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('battle-next-btn');
+      nextBtn.textContent = battleState.qIndex < lvl.questions.length - 1
+        ? 'Lanjutkan Serangan ➔'
+        : 'Lihat Hasil Pertarungan 🏆';
+
+      updateBattleHPBars();
+    }
+
+    function nextBattleQuestion() {
+      const lvl = LEVELS_DATA[activeLevelIdx];
+      if (battleState.qIndex < lvl.questions.length - 1) {
+        battleState.qIndex++;
+        renderBattleQuestion();
+      } else {
+        finishLevelBattle();
+      }
+    }
+
+    function finishLevelBattle() {
+      const lvl = LEVELS_DATA[activeLevelIdx];
+      const passed = battleState.correctCount >= 3; // Minimal 3 dari 4 benar untuk menaklukkan zona
+
+      document.getElementById('battle-question-box').classList.add('hidden');
+      const resBox = document.getElementById('battle-result-box');
+      resBox.classList.remove('hidden');
+
+      if (passed) {
+        playSound('victory');
+        appState.completedLevels[activeLevelIdx] = true;
+        appState.levelScores[activeLevelIdx] = Math.max(appState.levelScores[activeLevelIdx], battleState.correctCount * 25);
+        saveState();
+
+        document.getElementById('battle-res-emoji').textContent = '🏆';
+        document.getElementById('battle-res-title').textContent = `${lvl.monsterName} Berhasil Dikalahkan!`;
+        document.getElementById('battle-res-desc').textContent =
+          `Luar biasa! Kamu menjawab ${battleState.correctCount} dari 4 soal dengan tepat dan meraih "${lvl.badgeName}".`;
+
+        const nextZoneBtn = document.getElementById('battle-next-zone-btn');
+        if (activeLevelIdx < LEVELS_DATA.length - 1) {
+          nextZoneBtn.textContent = `Lanjut ke ${LEVELS_DATA[activeLevelIdx + 1].zone} ➔`;
+          nextZoneBtn.onclick = () => openLevelStudy(activeLevelIdx + 1);
+        } else {
+          nextZoneBtn.textContent = 'Lanjut ke Refleksi Belajar 🔮';
+          nextZoneBtn.onclick = () => navigateTo('refleksi');
+        }
+      } else {
+        document.getElementById('battle-res-emoji').textContent = '💫';
+        document.getElementById('battle-res-title').textContent = 'Energi Hutan Terkuras!';
+        document.getElementById('battle-res-desc').textContent =
+          `Kamu baru menjawab ${battleState.correctCount} dari 4 soal dengan benar. Pelajari kembali gulungan materi dan tantang ${lvl.monsterName} sekali lagi (minimal 3 jawaban benar untuk menang).`;
+
+        const nextZoneBtn = document.getElementById('battle-next-zone-btn');
+        nextZoneBtn.textContent = '📜 Baca Ulang Materi';
+        nextZoneBtn.onclick = () => switchLevelSubTab('study');
+      }
+    }
+
+    function retryLevelBattle() {
+      initLevelBattle();
+    }
+
+    // =========================================================================
+    // 10. REFLEKSI PEMBELAJARAN
+    // =========================================================================
+    const REFLECTION_TOPICS = [
+      "Translasi Vertikal (y = f(x) + b)",
+      "Translasi Horizontal (y = f(x - a))",
+      "Translasi Gabungan oleh Vektor T = (a, b)",
+      "Menentukan Vektor & Persamaan Fungsi Asal"
+    ];
+
+    function renderReflectionView() {
+      const grid = document.getElementById('reflection-ratings-grid');
+      grid.innerHTML = REFLECTION_TOPICS.map((topic, idx) => {
+        const currentRating = appState.reflection.ratings[idx] || 0;
+        const stars = [1, 2, 3, 4, 5].map(val => `
+          <button type="button" onclick="setReflectionStar(${idx}, ${val})" class="text-2xl transition transform hover:scale-125 cursor-pointer ${
+            val <= currentRating ? 'text-gold-400' : 'text-forest-700'
+          }" title="${val} Bintang">★</button>
+        `).join('');
+
+        return `
+          <div class="bg-forest-950/75 border border-forest-700 rounded-2xl p-4 flex flex-col justify-between gap-2">
+            <div class="text-xs sm:text-sm font-semibold text-emerald-100">${topic}</div>
+            <div class="flex items-center justify-between">
+              <div class="flex gap-1">${stars}</div>
+              <span class="text-xs font-bold text-gold-300">${currentRating > 0 ? currentRating + '/5' : 'Pilih'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('refl-q1').value = appState.reflection.q1 || '';
+      document.getElementById('refl-q2').value = appState.reflection.q2 || '';
+      document.getElementById('refl-saved-status').textContent = appState.reflection.savedAt
+        ? `Terakhir disimpan: ${appState.reflection.savedAt}`
+        : 'Isi refleksi dirimu lalu klik Simpan';
+    }
+
+    function setReflectionStar(topicIdx, val) {
+      playSound('click');
+      appState.reflection.ratings[topicIdx] = val;
+      renderReflectionView();
+    }
+
+    function saveReflection() {
+      appState.reflection.q1 = document.getElementById('refl-q1').value.trim();
+      appState.reflection.q2 = document.getElementById('refl-q2').value.trim();
+      const nowStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      appState.reflection.savedAt = `Hari ini pukul ${nowStr}`;
+      saveState();
+      renderReflectionView();
+      playSound('victory');
+      showToast('Refleksi Tersimpan!', 'Catatan pemahamanmu berhasil direkam. Kamu siap menghadapi Try Out Akhir!', '🔮');
+    }
+
+    // =========================================================================
+    // 11. TRY OUT AKHIR (BOSS BATTLE) & PENILAIAN
+    // =========================================================================
+    function renderTryOutBriefing() {
+      document.getElementById('tryout-preview-name').textContent = appState.playerName || 'Belum diisi (Klik Ubah Data)';
+      document.getElementById('tryout-preview-class').textContent = appState.playerClass || 'Belum diisi';
+
+      const prevCertBtn = document.getElementById('tryout-prev-cert-btn');
+      if (appState.tryoutResult) {
+        prevCertBtn.classList.remove('hidden');
+      } else {
+        prevCertBtn.classList.add('hidden');
+      }
+    }
+
+    function startTryOut() {
+      if (!appState.playerName.trim() || !appState.playerClass.trim()) {
+        openProfileModal();
+        showToast('Isi Identitas Dulu', 'Masukkan Nama & Kelasmu sebelum memulai Try Out agar sertifikatmu tercetak resmi.', '📝');
+        return;
+      }
+
+      playSound('attack');
+      clearInterval(tryoutState.timerInterval);
+      tryoutState = {
+        active: true,
+        qIndex: 0,
+        userAnswers: Array(TRYOUT_QUESTIONS.length).fill(null),
+        timeLeft: 15 * 60,
+        timerInterval: null
+      };
+
+      document.getElementById('tryout-intro-card').classList.add('hidden');
+      document.getElementById('tryout-review-section').classList.add('hidden');
+      document.getElementById('tryout-active-arena').classList.remove('hidden');
+
+      tryoutState.timerInterval = setInterval(() => {
+        tryoutState.timeLeft--;
+        updateTryOutTimerDisplay();
+        if (tryoutState.timeLeft <= 0) {
+          clearInterval(tryoutState.timerInterval);
+          finishTryOut(true);
+        }
+      }, 1000);
+
+      updateTryOutTimerDisplay();
+      renderTryOutQuestion();
+    }
+
+    function updateTryOutTimerDisplay() {
+      const m = Math.floor(Math.max(0, tryoutState.timeLeft) / 60);
+      const s = Math.max(0, tryoutState.timeLeft) % 60;
+      document.getElementById('tryout-timer').textContent =
+        `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderTryOutQuestion() {
+      const idx = tryoutState.qIndex;
+      const qObj = TRYOUT_QUESTIONS[idx];
+      const answeredCount = tryoutState.userAnswers.filter(a => a !== null).length;
+
+      // Update Boss HP visual berdasarkan soal yang sudah dijawab
+      const bossHP = Math.max(0, 100 - answeredCount * 10);
+      document.getElementById('tryout-boss-hp-text').textContent = `${bossHP}%`;
+      document.getElementById('tryout-boss-hp-bar').style.width = `${bossHP}%`;
+      document.getElementById('tryout-progress-label').textContent = `Soal ${idx + 1} / ${TRYOUT_QUESTIONS.length}`;
+
+      // Render nomor navigasi
+      const dotsEl = document.getElementById('tryout-nav-dots');
+      dotsEl.innerHTML = TRYOUT_QUESTIONS.map((_, i) => {
+        const isCurrent = i === idx;
+        const isAnswered = tryoutState.userAnswers[i] !== null;
+        return `
+          <button onclick="jumpTryOutQ(${i})" class="w-8 h-8 rounded-lg text-xs font-bold transition cursor-pointer ${
+            isCurrent
+              ? 'bg-gold-400 text-forest-950 ring-2 ring-white'
+              : isAnswered
+                ? 'bg-emerald-600 text-white'
+                : 'bg-forest-900 text-emerald-300 border border-forest-700'
+          }">${i + 1}</button>
+        `;
+      }).join('');
+
+      document.getElementById('tryout-q-badge').textContent = `Soal #${idx + 1}`;
+      document.getElementById('tryout-q-topic').textContent = `Topik: ${qObj.topic}`;
+      document.getElementById('tryout-q-text').textContent = qObj.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const chosen = tryoutState.userAnswers[idx];
+      document.getElementById('tryout-options-grid').innerHTML = qObj.options.map((opt, optIdx) => {
+        const selected = chosen === optIdx;
+        return `
+          <button onclick="selectTryOutOption(${optIdx})" class="w-full text-left p-4 rounded-xl transition flex items-center gap-3 border cursor-pointer ${
+            selected
+              ? 'bg-emerald-800/90 border-gold-400 shadow-lg'
+              : 'bg-forest-900/90 hover:bg-forest-800 border-forest-600/80'
+          }">
+            <span class="w-8 h-8 rounded-lg font-bold text-sm flex items-center justify-center shrink-0 ${
+              selected ? 'bg-gold-400 text-forest-950' : 'bg-forest-950 text-gold-300 border border-gold-500/30'
+            }">${letters[optIdx]}</span>
+            <span class="font-mono text-xs sm:text-sm text-white font-semibold">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('tryout-prev-btn').disabled = idx === 0;
+      document.getElementById('tryout-next-btn').disabled = idx === TRYOUT_QUESTIONS.length - 1;
+    }
+
+    function selectTryOutOption(optIdx) {
+      playSound('click');
+      tryoutState.userAnswers[tryoutState.qIndex] = optIdx;
+      renderTryOutQuestion();
+    }
+
+    function jumpTryOutQ(idx) {
+      tryoutState.qIndex = idx;
+      renderTryOutQuestion();
+    }
+
+    function prevTryOutQ() {
+      if (tryoutState.qIndex > 0) {
+        tryoutState.qIndex--;
+        renderTryOutQuestion();
+      }
+    }
+
+    function nextTryOutQ() {
+      if (tryoutState.qIndex < TRYOUT_QUESTIONS.length - 1) {
+        tryoutState.qIndex++;
+        renderTryOutQuestion();
+      }
+    }
+
+    function getHonoraryTitle(score) {
+      if (score >= 90) return "🏆 Grandmaster Penjaga Rimba";
+      if (score >= 75) return "⚔️ Ksatria Pelindung Hutan";
+      if (score >= 60) return "🧭 Penjelajah Rimba Tangguh";
+      return "🌱 Petualang Muda Rimba";
+    }
+
+    function finishTryOut(isTimeout = false) {
+      clearInterval(tryoutState.timerInterval);
+      tryoutState.active = false;
+
+      let correctCount = 0;
+      TRYOUT_QUESTIONS.forEach((q, idx) => {
+        if (tryoutState.userAnswers[idx] === q.answer) correctCount++;
+      });
+
+      const score = Math.round((correctCount / TRYOUT_QUESTIONS.length) * 100);
+      const specialTitle = getHonoraryTitle(score);
+      const dateStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      appState.tryoutResult = {
+        score,
+        correctCount,
+        userAnswers: [...tryoutState.userAnswers],
+        dateStr,
+        specialTitle
+      };
+      saveState();
+      playSound('victory');
+
+      // Render pembahasan di halaman Try Out untuk diakses nanti
+      renderTryOutReview();
+
+      if (isTimeout) {
+        showToast('Waktu Habis!', `Try Out selesai dengan skor ${score}. Sertifikatmu telah diterbitkan!`, '⏳');
+      } else {
+        showToast('Misi Selesai!', `Selamat! Kamu meraih skor ${score} dan gelar ${specialTitle}!`, '🏆');
+      }
+
+      // Langsung buka Sertifikat Kelulusan Misi
+      navigateTo('certificate');
+    }
+
+    function renderTryOutReview() {
+      if (!appState.tryoutResult) return;
+      const res = appState.tryoutResult;
+      document.getElementById('tryout-intro-card').classList.add('hidden');
+      document.getElementById('tryout-active-arena').classList.add('hidden');
+      document.getElementById('tryout-review-section').classList.remove('hidden');
+
+      document.getElementById('tryout-summary-line').textContent =
+        `Skor Akhir: ${res.score} / 100 (${res.correctCount} Benar dari 10 Soal) • Gelar: ${res.specialTitle}`;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      document.getElementById('tryout-review-list').innerHTML = TRYOUT_QUESTIONS.map((q, idx) => {
+        const uAns = res.userAnswers[idx];
+        const isCorrect = uAns === q.answer;
+        return `
+          <div class="bg-forest-950/85 border ${isCorrect ? 'border-emerald-500/50' : 'border-rose-500/50'} rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-gold-300">Soal #${idx + 1} • ${q.topic}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                ${isCorrect ? '✅ Benar' : '❌ Kurang Tepat'}
+              </span>
+            </div>
+            <p class="text-sm font-semibold text-white">${q.q}</p>
+            <div class="text-xs space-y-1">
+              <div class="text-emerald-200">Jawabanmu: <strong>${uAns !== null ? `${letters[uAns]}. ${q.options[uAns]}` : 'Tidak dijawab'}</strong></div>
+              <div class="text-gold-300">Kunci Jawaban: <strong>${letters[q.answer]}. ${q.options[q.answer]}</strong></div>
+            </div>
+            <div class="bg-forest-900/80 rounded-xl p-3 text-xs text-emerald-100/90 leading-relaxed">
+              <strong>Pembahasan:</strong> ${q.explanation}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 12. SERTIFIKAT KELULUSAN & EXPORT PNG VIA HTML5 CANVAS
+    // =========================================================================
+    function renderCertificateView() {
+      const name = appState.playerName.trim() || 'Penjelajah Hutan';
+      const cls = appState.playerClass.trim() || '-';
+      const res = appState.tryoutResult || {
+        score: 0,
+        specialTitle: '🌱 Petualang Muda Rimba',
+        dateStr: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+      };
+
+      document.getElementById('cert-student-name').textContent = name;
+      document.getElementById('cert-student-class').textContent = `Kelas: ${cls}`;
+      document.getElementById('cert-score-text').textContent = `${res.score} / 100`;
+      document.getElementById('cert-special-title').textContent = res.specialTitle;
+      document.getElementById('cert-date-text').textContent = res.dateStr;
+      document.getElementById('cert-thank-you').textContent =
+        `"Terima kasih yang sebesar-besarnya kepada ${name} atas partisipasi aktif, semangat pantang menyerah, dan dedikasinya menyelesaikan perjalanan misi pembelajaran Translasi Fungsi di Rimba Translasi. Semoga ilmu ini bermanfaat untuk perjalanan matematikamu selanjutnya!"`;
+    }
+
+    function downloadCertificatePNG() {
+      const name = appState.playerName.trim() || 'Penjelajah Hutan';
+      const cls = appState.playerClass.trim() || '-';
+      const res = appState.tryoutResult || {
+        score: 0,
+        specialTitle: 'Petualang Muda Rimba',
+        dateStr: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+      };
+
+      // Buat Canvas Resolusi Tinggi (1400 x 980)
+      const canvas = document.createElement('canvas');
+      canvas.width = 1400;
+      canvas.height = 980;
+      const ctx = canvas.getContext('2d');
+
+      // Background Gradasi Hutan Zamrud Gelap
+      const bgGrad = ctx.createLinearGradient(0, 0, 1400, 980);
+      bgGrad.addColorStop(0, '#071f13');
+      bgGrad.addColorStop(0.5, '#0c301e');
+      bgGrad.addColorStop(1, '#061a10');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, 1400, 980);
+
+      // Bingkai Emas Luar & Dalam
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 12;
+      ctx.strokeRect(32, 32, 1336, 916);
+
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(56, 56, 1288, 868);
+
+      // Header Akademi
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('AKADEMI PENJAGA RIMBA MATEMATIKA', 700, 135);
+
+      // Judul Sertifikat
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 58px Georgia, serif';
+      ctx.fillText('SERTIFIKAT PENGHARGAAN', 700, 215);
+
+      ctx.fillStyle = '#a7f3d0';
+      ctx.font = '600 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('MISI PETUALANGAN TRANSLASI FUNGSI  •  y = f(x - a) + b', 700, 260);
+
+      // Garis Pemisah
+      ctx.strokeStyle = '#eab308';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(420, 295);
+      ctx.lineTo(980, 295);
+      ctx.stroke();
+
+      // Teks Pengantar
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = '24px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Dengan bangga sertifikat kehormatan ini dianugerahkan kepada:', 700, 355);
+
+      // Nama Peserta
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 54px Georgia, serif';
+      ctx.fillText(name, 700, 435);
+
+      // Garis Bawah Nama
+      ctx.strokeStyle = 'rgba(234, 179, 8, 0.6)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(350, 458);
+      ctx.lineTo(1050, 458);
+      ctx.stroke();
+
+      // Kelas Peserta
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = 'bold 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Kelas: ${cls}`, 700, 505);
+
+      // Keterangan Skor
+      ctx.fillStyle = '#d1fae5';
+      ctx.font = '22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Telah menuntaskan perjalanan misi & Try Out Akhir dengan Skor ${res.score} / 100, dan meraih gelar:`, 700, 565);
+
+      // Kotak Gelar Khusus
+      const cleanTitle = res.specialTitle.replace(/^[^\w\s]+\s*/, ''); // Hilangkan emoji agar aman di semua font canvas
+      ctx.fillStyle = 'rgba(234, 179, 8, 0.18)';
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(340, 595, 720, 74, 18);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fde047';
+      ctx.font = 'bold 34px Georgia, serif';
+      ctx.fillText(cleanTitle.toUpperCase(), 700, 644);
+
+      // Ucapan Terima Kasih (Wrap text)
+      ctx.fillStyle = '#ecfdf5';
+      ctx.font = 'italic 20px "Plus Jakarta Sans", sans-serif';
+      const thanksLines = [
+        `"Terima kasih atas partisipasi aktif, keberanian, dan semangat belajar ${name}`,
+        `selama menyelesaikan misi menaklukkan monster di Rimba Translasi."`
+      ];
+      ctx.fillText(thanksLines[0], 700, 730);
+      ctx.fillText(thanksLines[1], 700, 760);
+
+      // Footer Tanggal & Penandatangan
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Tanggal Penyelesaian Misi:', 130, 845);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(res.dateStr, 130, 878);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#facc15';
+      ctx.font = 'bold 24px Georgia, serif';
+      ctx.fillText('Tetua Agung Rimba', 1270, 848);
+      ctx.fillStyle = '#6ee7b7';
+      ctx.font = '18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('Dewan Penjaga Hutan Matematika', 1270, 878);
+
+      // Trigger Download PNG
+      const link = document.createElement('a');
+      const safeFileName = name.replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      link.download = `Sertifikat_Rimba_Translasi_${safeFileName}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+
+      showToast('Sertifikat Diunduh!', 'File gambar PNG sertifikat berhasil disimpan ke perangkatmu.', '🖼️');
+    }
+
+    // =========================================================================
+    // 13. INISIALISASI PARTIKEL KUNANG-KUNANG & STARTUP
+    // =========================================================================
+    function createFireflies() {
+      const container = document.getElementById('fireflies-container');
+      for (let i = 0; i < 20; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'firefly';
+        dot.style.left = `${Math.random() * 100}vw`;
+        dot.style.top = `${Math.random() * 100}vh`;
+        dot.style.animationDuration = `${7 + Math.random() * 9}s`;
+        dot.style.animationDelay = `${Math.random() * 5}s`;
+        container.appendChild(dot);
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (currentView === 'materi' && activeSubTab === 'study') {
+        updateGraphSim();
+      }
+    });
+
+    window.onload = function () {
+      loadState();
+      createFireflies();
+      updateHUDProfile();
+      renderHomeView();
+    };
+  </script>
+</body>
+</html>
